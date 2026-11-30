@@ -22,6 +22,17 @@ function Dashboard() {
             });
         }
     }, [navigate]);
+	
+	// Scroll to top when Application opens
+	    useEffect(() => {
+	        if (showApplication) {
+	            window.scrollTo({
+	                top: 0,
+	                left: 0,
+	                behavior: 'instant'
+	            });
+	        }
+	    }, [showApplication]);
 
     if (!sessionStorage.getItem("token")) {
         return null;

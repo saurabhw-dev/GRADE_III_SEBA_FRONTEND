@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import API_BASE_URL from '../../../../apiConfig';
 
 function Application() {
     const [currentStep, setCurrentStep] = useState(1);
@@ -56,14 +57,16 @@ function Application() {
     const [presentPoliceStationError, setPresentPoliceStationError] = useState('');
     const [presentDistrict, setPresentDistrict] = useState('');
     const [presentDistrictError, setPresentDistrictError] = useState('');
-   
-	//contact info
-	const [mobileNumber, setMobileNumber] = useState('');
-	const [mobileNumberError, setMobileNumberError] = useState('');
+
+    //contact info
+    const [mobileNumber, setMobileNumber] = useState('');
+    const [mobileNumberError, setMobileNumberError] = useState('');
     const [presentPin, setPresentPin] = useState('');
     const [presentPinError, setPresentPinError] = useState('');
-	const [email, setEmail] = useState('');
-	const [emailError, setEmailError] = useState('');
+    const [email, setEmail] = useState('');
+    const [emailError, setEmailError] = useState('');
+
+
 
     const steps = [
         { number: 1, title: 'Personal Information', subtitle: 'Candidate details' },
@@ -71,7 +74,68 @@ function Application() {
         { number: 3, title: 'Upload & Declaration', subtitle: 'Final submission' }
     ];
 
-    const handleNext = () => {
+    const [showAlert, setShowAlert] = useState(false);
+    const [alertType, setAlertType] = useState('');
+    const [alertMessage, setAlertMessage] = useState('');
+    const showCustomAlert = (type, message) => {
+        setAlertType(type);
+        setAlertMessage(message);
+        setShowAlert(true);
+    };
+
+    useEffect(() => {
+        if (showAlert) {
+            const timer = setTimeout(() => {
+                setShowAlert(false);
+                setAlertMessage('');
+                setAlertType('');
+            }, 2500);
+
+            return () => clearTimeout(timer);
+        }
+    }, [showAlert]);
+	
+	useEffect(() => {
+	    fetchRegistrationInfo();
+	}, []);
+	
+	const fetchRegistrationInfo = async () => {
+
+	    try {
+
+	        const token = sessionStorage.getItem("token");
+
+	        const response = await fetch(
+	            `${API_BASE_URL}/api/application/get-registration-info`,
+	            {
+	                method: "POST",
+	                headers: {
+	                    "Content-Type": "application/json",
+	                    "Authorization": `Bearer ${token}`
+	                }
+	            }
+	        );
+
+	        const result = await response.json();
+
+	        if (result.success) {
+
+	            console.log("Registration Information:", result.data);
+
+	           
+	        } else {
+
+	            console.log(result.message);
+
+	        }
+
+	    } catch (error) {
+
+	        console.error("Error fetching registration information:", error);
+
+	    }
+	};
+    const handleNext = async () => {
 
         if (currentStep === 1) {
 
@@ -216,21 +280,103 @@ function Application() {
                 }
 
             }
-			
-			if (!/^[6-9][0-9]{9}$/.test(mobileNumber)) {
-			    setMobileNumberError('Please enter a valid 10-digit mobile number.');
-			    isValid = false;
-			}
-			if (!email.trim()) {
-			    setEmailError('Please enter Email Id.');
-			    isValid = false;
-			} else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-			    setEmailError('Please enter a valid Email Id.');
-			    isValid = false;
-			}
+
+            if (!/^[6-9][0-9]{9}$/.test(mobileNumber)) {
+                setMobileNumberError('Please enter a valid 10-digit mobile number.');
+                isValid = false;
+            }
+            if (!email.trim()) {
+                setEmailError('Please enter Email Id.');
+                isValid = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                setEmailError('Please enter a valid Email Id.');
+                isValid = false;
+            }
             if (!isValid) {
                 return;
             }
+            const token = sessionStorage.getItem("token");
+
+            if (!token) {
+                showCustomAlert('error', 'Session expired. Please login again.');
+                return;
+            }
+
+            console.log("called submit api");
+            const applicationData = {
+                fullName: fullName,
+                dob: dob,
+                gender: gender,
+                fatherGuardianName: fatherGuardianName,
+                motherName: motherName,
+                category: category,
+                nationality: nationality,
+                religion: religion,
+                employmentExchangeNumber: employmentExchangeNumber,
+                divyang: divyang,
+                exServiceman: exServiceman,
+                martyrFamily: martyrFamily,
+
+                isPresentAddressDifferent: isPresentAddressDifferent,
+
+                permanentAddress1: permanentAddress1,
+                permanentAddress2: permanentAddress2,
+                permanentAddress3: permanentAddress3,
+                permanentCity: permanentCity,
+                permanentPoliceStation: permanentPoliceStation,
+                permanentPin: permanentPin,
+                permanentDistrict: permanentDistrict,
+
+                presentAddress1: presentAddress1,
+                presentAddress2: presentAddress2,
+                presentAddress3: presentAddress3,
+                presentCity: presentCity,
+                presentPoliceStation: presentPoliceStation,
+                presentPin: presentPin,
+                presentDistrict: presentDistrict,
+
+                mobileNumber: mobileNumber,
+                email: email
+            };
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/api/application/save-personal-info`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        credentials: "include",
+                        body: JSON.stringify(applicationData)
+                    }
+                );
+
+                const data = await response.json();
+      
+                if (response.ok && data.success) {
+                    showCustomAlert(
+                        'success',
+                        data.message || 'Personal information saved successfully!'
+                    );
+
+                    setTimeout(() => {
+                        setCurrentStep(currentStep + 1);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }, 1000);
+
+                } else {
+                    showCustomAlert('error', data.message || 'Unable to save personal information.');
+                }
+
+
+
+            } catch (error) {
+                console.error('Error:', error);
+                showCustomAlert('error', 'Unable to connect to server. Please try again.');
+            }
+            return;
         }
 
         if (currentStep < 3) {
@@ -961,6 +1107,164 @@ function Application() {
 				    font-size: 12px;
 				    font-weight: 500;
 				}
+				.custom-alert {
+				    --duration: 2.5s;
+				}
+
+				/* ================= DYNAMIC DESIGNER ALERT ================= */
+
+				.application-container ~ .custom-alert,
+				.custom-alert {
+				    --duration: 2.5s;
+				    position: fixed;
+				    top: 25px;
+				    right: 25px;
+				    z-index: 99999;
+				    width: min(390px, calc(100% - 30px));
+				    min-height: 78px;
+				    display: flex;
+				    align-items: center;
+				    gap: 14px;
+				    padding: 16px 42px 16px 16px;
+				    box-sizing: border-box;
+				    background: #ffffff;
+				    border: 1px solid #e2e8f0;
+				    border-left: 5px solid #198754;
+				    border-radius: 10px;
+				    box-shadow: 0 12px 35px rgba(15, 35, 60, 0.18);
+				    animation: alertSlideIn 0.4s ease forwards;
+				    overflow: hidden;
+				}
+
+				.custom-alert--success {
+				    border-left-color: #198754;
+				}
+
+				.custom-alert--error {
+				    border-left-color: #dc3545;
+				}
+
+				.custom-alert__icon {
+				    width: 38px;
+				    height: 38px;
+				    min-width: 38px;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    border-radius: 50%;
+				    font-size: 21px;
+				    font-weight: 700;
+				    background: #e8f7ee;
+				    color: #198754;
+				}
+
+				.custom-alert--error .custom-alert__icon {
+				    background: #fff0f0;
+				    color: #dc3545;
+				}
+
+				.custom-alert__content {
+				    display: flex;
+				    flex-direction: column;
+				    gap: 5px;
+				    min-width: 0;
+				}
+
+				.custom-alert__content strong {
+				    font-size: 14px;
+				    color: #17365d;
+				    font-weight: 700;
+				}
+
+				.custom-alert__content span {
+				    font-size: 12px;
+				    line-height: 1.5;
+				    color: #64748b;
+				    overflow-wrap: anywhere;
+				}
+
+				.custom-alert__close {
+				    position: absolute;
+				    top: 9px;
+				    right: 10px;
+				    width: 25px;
+				    height: 25px;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    border: none;
+				    border-radius: 50%;
+				    background: transparent;
+				    color: #8993a3;
+				    font-size: 20px;
+				    cursor: pointer;
+				    transition: all 0.2s ease;
+				}
+
+				.custom-alert__close:hover {
+				    background: #f1f5f9;
+				    color: #dc3545;
+				}
+
+				/* Animated progress line */
+
+				.custom-alert::after {
+				    content: "";
+				    position: absolute;
+				    bottom: 0;
+				    left: 0;
+				    height: 3px;
+				    width: 100%;
+				    background: #198754;
+				    transform-origin: left;
+				    animation: alertProgress var(--duration) linear forwards;
+				}
+
+				.custom-alert--error::after {
+				    background: #dc3545;
+				}
+
+				/* Entry animation */
+
+				@keyframes alertSlideIn {
+				    from {
+				        opacity: 0;
+				        transform: translateX(35px);
+				    }
+				    to {
+				        opacity: 1;
+				        transform: translateX(0);
+				    }
+				}
+
+				/* Progress animation */
+
+				@keyframes alertProgress {
+				    from {
+				        transform: scaleX(1);
+				    }
+				    to {
+				        transform: scaleX(0);
+				    }
+				}
+
+				/* Mobile responsive */
+
+				@media (max-width: 576px) {
+				    .custom-alert {
+				        top: 12px;
+				        right: 12px;
+				        width: calc(100% - 24px);
+				    }
+				}
+
+				@media (prefers-reduced-motion: reduce) {
+				    .custom-alert,
+				    .custom-alert::after {
+				        animation: none;
+				    }
+				}
+
 
             `}</style>
 
@@ -1475,7 +1779,7 @@ function Application() {
                                             className={`reg-input ${permanentAddress2Error ? 'reg-input--error' : ''}`}
                                             name="permanentAddress2"
                                             placeholder="Street / Locality"
-                                            aautoComplete="new-password"
+                                            autoComplete="new-password"
                                             value={permanentAddress2}
                                             onChange={(e) => {
                                                 setPermanentAddress2(e.target.value);
@@ -1804,62 +2108,62 @@ function Application() {
                                                 )}
                                             </div>
 
-											<div className="reg-field">
-											    <label>
-											        District <span className="reg-req">*</span>
-											    </label>
+                                            <div className="reg-field">
+                                                <label>
+                                                    District <span className="reg-req">*</span>
+                                                </label>
 
-											    <select
-											        className={`reg-input ${presentDistrictError ? 'reg-input--error' : ''}`}
-											        name="presentDistrict"
-											        value={presentDistrict}
-											        onChange={(e) => {
-											            setPresentDistrict(e.target.value);
-											            setPresentDistrictError('');
-											        }}
-											    >
-											        <option value="">SELECT</option>
-											        <option value="Bajali">Bajali</option>
-											        <option value="Baksa">Baksa</option>
-											        <option value="Barpeta">Barpeta</option>
-											        <option value="Biswanath">Biswanath</option>
-											        <option value="Bongaigaon">Bongaigaon</option>
-											        <option value="Cachar">Cachar</option>
-											        <option value="Charaideo">Charaideo</option>
-											        <option value="Chirang">Chirang</option>
-											        <option value="Darrang">Darrang</option>
-											        <option value="Dhemaji">Dhemaji</option>
-											        <option value="Dhubri">Dhubri</option>
-											        <option value="Dibrugarh">Dibrugarh</option>
-											        <option value="Dima Hasao">Dima Hasao</option>
-											        <option value="Goalpara">Goalpara</option>
-											        <option value="Golaghat">Golaghat</option>
-											        <option value="Hailakandi">Hailakandi</option>
-											        <option value="Hojai">Hojai</option>
-											        <option value="Jorhat">Jorhat</option>
-											        <option value="Kamrup">Kamrup</option>
-											        <option value="Kamrup Metropolitan">Kamrup Metropolitan</option>
-											        <option value="Karbi Anglong">Karbi Anglong</option>
-											        <option value="Karimganj">Karimganj</option>
-											        <option value="Kokrajhar">Kokrajhar</option>
-											        <option value="Lakhimpur">Lakhimpur</option>
-											        <option value="Majuli">Majuli</option>
-											        <option value="Morigaon">Morigaon</option>
-											        <option value="Nagaon">Nagaon</option>
-											        <option value="Nalbari">Nalbari</option>
-											        <option value="Sivasagar">Sivasagar</option>
-											        <option value="Sonitpur">Sonitpur</option>
-											        <option value="South Salmara-Mancachar">South Salmara-Mancachar</option>
-											        <option value="Tamulpur">Tamulpur</option>
-											        <option value="Tinsukia">Tinsukia</option>
-											        <option value="Udalguri">Udalguri</option>
-											        <option value="West Karbi Anglong">West Karbi Anglong</option>
-											    </select>
+                                                <select
+                                                    className={`reg-input ${presentDistrictError ? 'reg-input--error' : ''}`}
+                                                    name="presentDistrict"
+                                                    value={presentDistrict}
+                                                    onChange={(e) => {
+                                                        setPresentDistrict(e.target.value);
+                                                        setPresentDistrictError('');
+                                                    }}
+                                                >
+                                                    <option value="">SELECT</option>
+                                                    <option value="Bajali">Bajali</option>
+                                                    <option value="Baksa">Baksa</option>
+                                                    <option value="Barpeta">Barpeta</option>
+                                                    <option value="Biswanath">Biswanath</option>
+                                                    <option value="Bongaigaon">Bongaigaon</option>
+                                                    <option value="Cachar">Cachar</option>
+                                                    <option value="Charaideo">Charaideo</option>
+                                                    <option value="Chirang">Chirang</option>
+                                                    <option value="Darrang">Darrang</option>
+                                                    <option value="Dhemaji">Dhemaji</option>
+                                                    <option value="Dhubri">Dhubri</option>
+                                                    <option value="Dibrugarh">Dibrugarh</option>
+                                                    <option value="Dima Hasao">Dima Hasao</option>
+                                                    <option value="Goalpara">Goalpara</option>
+                                                    <option value="Golaghat">Golaghat</option>
+                                                    <option value="Hailakandi">Hailakandi</option>
+                                                    <option value="Hojai">Hojai</option>
+                                                    <option value="Jorhat">Jorhat</option>
+                                                    <option value="Kamrup">Kamrup</option>
+                                                    <option value="Kamrup Metropolitan">Kamrup Metropolitan</option>
+                                                    <option value="Karbi Anglong">Karbi Anglong</option>
+                                                    <option value="Karimganj">Karimganj</option>
+                                                    <option value="Kokrajhar">Kokrajhar</option>
+                                                    <option value="Lakhimpur">Lakhimpur</option>
+                                                    <option value="Majuli">Majuli</option>
+                                                    <option value="Morigaon">Morigaon</option>
+                                                    <option value="Nagaon">Nagaon</option>
+                                                    <option value="Nalbari">Nalbari</option>
+                                                    <option value="Sivasagar">Sivasagar</option>
+                                                    <option value="Sonitpur">Sonitpur</option>
+                                                    <option value="South Salmara-Mancachar">South Salmara-Mancachar</option>
+                                                    <option value="Tamulpur">Tamulpur</option>
+                                                    <option value="Tinsukia">Tinsukia</option>
+                                                    <option value="Udalguri">Udalguri</option>
+                                                    <option value="West Karbi Anglong">West Karbi Anglong</option>
+                                                </select>
 
-											    {presentDistrictError && (
-											        <small className="reg-error-msg">{presentDistrictError}</small>
-											    )}
-											</div>
+                                                {presentDistrictError && (
+                                                    <small className="reg-error-msg">{presentDistrictError}</small>
+                                                )}
+                                            </div>
                                         </div>
 
                                     </div>
@@ -1890,28 +2194,28 @@ function Application() {
                                             Mobile Number <span className="reg-req">*</span>
                                         </label>
 
-										<div className="reg-mobile-input">
-										    <span className="reg-mobile-prefix">+91</span>
+                                        <div className="reg-mobile-input">
+                                            <span className="reg-mobile-prefix">+91</span>
 
-										    <input
-										        type="tel"
-										        className={`reg-input ${mobileNumberError ? 'reg-input--error' : ''}`}
-										        name="mobileNumber"
-										        placeholder="10-digit number"
-										        maxLength="10"
-										        inputMode="numeric"
-										        autoComplete="new-password"
-										        value={mobileNumber}
-										        onChange={(e) => {
-										            setMobileNumber(e.target.value.replace(/\D/g, ''));
-										            setMobileNumberError('');
-										        }}
-										    />
-										</div>
+                                            <input
+                                                type="tel"
+                                                className={`reg-input ${mobileNumberError ? 'reg-input--error' : ''}`}
+                                                name="mobileNumber"
+                                                placeholder="10-digit number"
+                                                maxLength="10"
+                                                inputMode="numeric"
+                                                autoComplete="new-password"
+                                                value={mobileNumber}
+                                                onChange={(e) => {
+                                                    setMobileNumber(e.target.value.replace(/\D/g, ''));
+                                                    setMobileNumberError('');
+                                                }}
+                                            />
+                                        </div>
 
-										{mobileNumberError && (
-										    <small className="reg-error-msg">{mobileNumberError}</small>
-										)}
+                                        {mobileNumberError && (
+                                            <small className="reg-error-msg">{mobileNumberError}</small>
+                                        )}
 
                                         <small className="reg-field-hint">
                                             Keep this number active. It is used for all communication.
@@ -1920,28 +2224,28 @@ function Application() {
                                     </div>
 
                                     {/* Email ID */}
-									<div className="reg-field">
-									    <label>
-									        Email Id <span className="reg-req">*</span>
-									    </label>
+                                    <div className="reg-field">
+                                        <label>
+                                            Email Id <span className="reg-req">*</span>
+                                        </label>
 
-									    <input
-									        type="email"
-									        className={`reg-input ${emailError ? 'reg-input--error' : ''}`}
-									        name="email"
-									        placeholder="name@example.com"
-									        autoComplete="new-password"
-									        value={email}
-									        onChange={(e) => {
-									            setEmail(e.target.value);
-									            setEmailError('');
-									        }}
-									    />
+                                        <input
+                                            type="email"
+                                            className={`reg-input ${emailError ? 'reg-input--error' : ''}`}
+                                            name="email"
+                                            placeholder="name@example.com"
+                                            autoComplete="new-password"
+                                            value={email}
+                                            onChange={(e) => {
+                                                setEmail(e.target.value);
+                                                setEmailError('');
+                                            }}
+                                        />
 
-									    {emailError && (
-									        <small className="reg-error-msg">{emailError}</small>
-									    )}
-									</div>
+                                        {emailError && (
+                                            <small className="reg-error-msg">{emailError}</small>
+                                        )}
+                                    </div>
 
                                 </div>
 
@@ -2071,7 +2375,40 @@ function Application() {
                     </section>
                 )}
 
+
+
             </div>
+
+            {showAlert && (
+                <div className={`custom-alert custom-alert--${alertType}`} role="alert">
+
+                    <div className="custom-alert__icon">
+                        {alertType === 'success' ? '✓' : '!'}
+                    </div>
+
+                    <div className="custom-alert__content">
+                        <strong>
+                            {alertType === 'success' ? 'Success!' : 'Error!'}
+                        </strong>
+
+                        <span>{alertMessage}</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="custom-alert__close"
+                        onClick={() => {
+                            setShowAlert(false);
+                            setAlertMessage('');
+                            setAlertType('');
+                        }}
+                        aria-label="Close alert"
+                    >
+                        ×
+                    </button>
+
+                </div>
+            )}
         </>
     );
 }
