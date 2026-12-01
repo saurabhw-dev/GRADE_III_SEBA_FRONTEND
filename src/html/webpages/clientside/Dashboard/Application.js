@@ -16,6 +16,7 @@ function Application() {
     const [fatherGuardianError, setFatherGuardianError] = useState('');
     const [motherName, setMotherName] = useState('');
     const [motherNameError, setMotherNameError] = useState('');
+	const [spouseName, setSpouseName] = useState('');
     const [category, setCategory] = useState('');
     const [categoryError, setCategoryError] = useState('');
     const [nationality, setNationality] = useState('Indian');
@@ -97,6 +98,7 @@ function Application() {
 	
 	useEffect(() => {
 	    fetchRegistrationInfo();
+		fetchWebmasterInfo();
 	}, []);
 	
 	const fetchRegistrationInfo = async () => {
@@ -121,6 +123,18 @@ function Application() {
 	        if (result.success) {
 
 	            console.log("Registration Information:", result.data);
+				setFullName(result.data.name || '');
+				if (result.data.dob) {
+				    const parts = result.data.dob.split('-');
+				    setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
+				}
+				setGender(
+				    result.data.gender
+				        ? result.data.gender.charAt(0).toUpperCase() +
+				          result.data.gender.slice(1).toLowerCase()
+				        : ''
+				);
+				setMobileNumber(result.data.mobileno || '');
 
 	           
 	        } else {
@@ -133,6 +147,78 @@ function Application() {
 
 	        console.error("Error fetching registration information:", error);
 
+	    }
+	};
+	
+	const fetchWebmasterInfo = async () => {
+	    try {
+	        const token = sessionStorage.getItem("token");
+
+	        const response = await fetch(
+	            `${API_BASE_URL}/api/application/get-webmaster-info`,
+	            {
+	                method: "POST",
+	                headers: {
+	                    "Content-Type": "application/json",
+	                    "Authorization": `Bearer ${token}`
+	                }
+	            }
+	        );
+
+	        const result = await response.json();
+
+	        if (result.success) {
+	            const data = result.data;
+
+	            setFullName(data.fullName || '');
+
+	            if (data.dob) {
+	                const parts = data.dob.split('-');
+	                setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
+	            }
+
+	            setGender(
+	                data.gender
+	                    ? data.gender.charAt(0).toUpperCase() +
+	                      data.gender.slice(1).toLowerCase()
+	                    : ''
+	            );
+
+	            setFatherGuardianName(data.fatherGuardianName || '');
+	            setMotherName(data.motherName || '');
+	            setSpouseName(data.spouseName || '');
+
+	            setCategory(data.category || '');
+	            setNationality(data.nationality || '');
+	            setReligion(data.religion || '');
+
+	            setPermanentAddress1(data.permanentAddress1 || '');
+	            setPermanentAddress2(data.permanentAddress2 || '');
+	            setPermanentAddress3(data.permanentAddress3 || '');
+	            setPermanentCity(data.permanentCity || '');
+	            setPermanentPoliceStation(data.permanentPoliceStation || '');
+	            setPermanentPin(data.permanentPin || '');
+	            setPermanentDistrict(data.permanentDistrict || '');
+
+	            setPresentAddress1(data.presentAddress1 || '');
+	            setPresentAddress2(data.presentAddress2 || '');
+	            setPresentAddress3(data.presentAddress3 || '');
+	            setPresentCity(data.presentCity || '');
+	            setPresentPoliceStation(data.presentPoliceStation || '');
+	            setPresentPin(data.presentPin || '');
+	            setPresentDistrict(data.presentDistrict || '');
+
+	            setMobileNumber(data.mobileNumber || '');
+	            setEmail(data.email || '');
+
+	            console.log("Webmaster information loaded successfully:", data);
+
+	        } else {
+	            console.log("Webmaster Info:", result.message);
+	        }
+
+	    } catch (error) {
+	        console.error("Error fetching webmaster information:", error);
 	    }
 	};
     const handleNext = async () => {
@@ -303,12 +389,22 @@ function Application() {
             }
 
             console.log("called submit api");
+			if (!isPresentAddressDifferent) {
+			    setPresentAddress1(permanentAddress1);
+			    setPresentAddress2(permanentAddress2);
+			    setPresentAddress3(permanentAddress3);
+			    setPresentCity(permanentCity);
+			    setPresentPoliceStation(permanentPoliceStation);
+			    setPresentPin(permanentPin);
+			    setPresentDistrict(permanentDistrict);
+			}
             const applicationData = {
                 fullName: fullName,
                 dob: dob,
                 gender: gender,
                 fatherGuardianName: fatherGuardianName,
                 motherName: motherName,
+				spouseName: spouseName,
                 category: category,
                 nationality: nationality,
                 religion: religion,
@@ -1451,6 +1547,8 @@ function Application() {
                                             name="spousename"
                                             placeholder="Enter Spouse name"
                                             autoComplete="new-password"
+											value={spouseName}
+											onChange={(e) => setSpouseName(e.target.value)}
                                         />
                                     </div>
 

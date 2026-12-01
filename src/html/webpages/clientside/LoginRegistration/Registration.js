@@ -69,6 +69,26 @@ function Register() {
         setDigilockerLoading(true);
         window.location.href = API_BASE_URL + "/api/digilocker/authorize";
     };
+	
+	const [registrationMode, setRegistrationMode] = useState(() => {
+	    const params = new URLSearchParams(window.location.search);
+
+	    return params.get("code") || params.get("state")
+	        ? "digilocker"
+	        : "";
+	});
+
+	const [showDigiLockerPrompt, setShowDigiLockerPrompt] = useState(() => {
+	    const params = new URLSearchParams(window.location.search);
+
+	    return !params.get("code") && !params.get("state") && !params.get("error");
+	});
+	
+	const [manualName, setManualName] = useState("");
+	const [manualDob, setManualDob] = useState("");
+	const [manualGender, setManualGender] = useState("");
+	const [manualPan, setManualPan] = useState("");
+	const [manualAadhaar, setManualAadhaar] = useState("");
 
     // Existing DigiLocker callback and API flow
     useEffect(() => {
@@ -155,7 +175,7 @@ function Register() {
                         panResult.message || "Unable to retrieve PAN Card XML."
                     );
                 }
-
+				setRegistrationMode("digilocker");
                 setPanData(panResult);
 
                 console.log("PAN Card XML:", panResult.xml);
@@ -188,38 +208,38 @@ function Register() {
     }, []);
 
     // Extract PAN details from XML
-    const getPanDetails = () => {
+	const getPanDetails = () => {
 
-        if (!panData || !panData.xml) {
-            return {};
-        }
+	    if (!panData || !panData.xml) {
+	        return {};
+	    }
 
-        try {
+	    try {
 
-            const parser = new DOMParser();
-            const xmlDoc = parser.parseFromString(panData.xml, "text/xml");
+	        const parser = new DOMParser();
+	        const xmlDoc = parser.parseFromString(panData.xml, "text/xml");
 
-            if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
-                return {};
-            }
+	        if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+	            return {};
+	        }
 
-            const person = xmlDoc.getElementsByTagName("Person")[0];
-            const pan = xmlDoc.getElementsByTagName("PAN")[0];
+	        const person = xmlDoc.getElementsByTagName("Person")[0];
+	        const pan = xmlDoc.getElementsByTagName("PAN")[0];
 
-            return {
-                name: person ? person.getAttribute("name") : "",
-                dob: person ? person.getAttribute("dob") : "",
-                gender: person ? person.getAttribute("gender") : "",
-                number: pan ? pan.getAttribute("num") : ""
-            };
+	        return {
+	            name: person?.getAttribute("name") || "",
+	            dob: person?.getAttribute("dob") || "",
+	            gender: person?.getAttribute("gender") || "",
+	            number: pan?.getAttribute("num") || ""
+	        };
 
-        } catch (error) {
+	    } catch (error) {
 
-            console.error("PAN XML parsing error:", error);
-            return {};
+	        console.error("PAN XML parsing error:", error);
+	        return {};
 
-        }
-    };
+	    }
+	};
 
     const panDetails = getPanDetails();
 
@@ -378,20 +398,32 @@ function Register() {
         password === confirmPassword &&
         !!confirmPassword; */
 
-    const isFormValid =
-        !!digilockerProfile &&
-        !!panDetails.name &&
-        !!panDetails.number &&
-        !!panDetails.dob &&
-        !!panDetails.gender &&
-		!panExists && 
-		!panChecking &&
-        !mobileError &&
-        !mobileExists &&
-        !mobileChecking &&
-        passwordValid &&
-        password === confirmPassword &&
-        !!confirmPassword;
+		const isFormValid =
+		    (
+		        registrationMode === "digilocker"
+		            ? (
+		                !!digilockerProfile &&
+		                !!panDetails.name &&
+		                !!panDetails.number &&
+		                !!panDetails.dob &&
+		                !!panDetails.gender
+		            )
+		            : (
+		                !!manualName.trim() &&
+		                !!manualDob &&
+		                !!manualGender &&
+		                !!manualPan.trim() &&
+		                manualAadhaar.length === 12
+		            )
+		    ) &&
+		    !panExists &&
+		    !panChecking &&
+		    !mobileError &&
+		    !mobileExists &&
+		    !mobileChecking &&
+		    passwordValid &&
+		    password === confirmPassword &&
+		    !!confirmPassword;
 
     // Register button
 	const [registerLoading, setRegisterLoading] = useState(false);
@@ -404,10 +436,10 @@ function Register() {
 	    setConfirmTouched(true);
 	    setRegisterMessage("");
 
-	    if (!digilockerProfile) {
-	        setRegisterMessage("Please complete DigiLocker verification first.");
-	        return;
-	    }
+		if (registrationMode === "digilocker" && !digilockerProfile) {
+		    setRegisterMessage("Please complete DigiLocker verification first.");
+		    return;
+		}
 
 	    /*if (emailError) {
 	        return;
@@ -427,7 +459,7 @@ function Register() {
 	    try {
 	        setRegisterLoading(true);
 
-	        const registrationData = {
+	        /*const registrationData = {
 	            academicyear: academicYear,
 	            name: panDetails.name || "",
 	            dob: panDetails.dob || "",
@@ -437,7 +469,19 @@ function Register() {
 	            pancard: panDetails.number || "",
 	            password: password,
 	            confirmpassword: confirmPassword
-	        };
+	        };*/
+			
+			const registrationData = {
+			    academicyear: academicYear,
+			    name: registrationMode === "digilocker" ? panDetails.name : manualName,
+			    dob: registrationMode === "digilocker" ? panDetails.dob : manualDob,
+			    gender: registrationMode === "digilocker" ? panDetails.gender : manualGender,
+			    mobileno: mobile,
+			    aadhaarcard: registrationMode === "digilocker" ? panDetails.number : manualAadhaar,
+			    pancard: registrationMode === "digilocker" ? panDetails.number : manualPan,
+			    password: password,
+			    confirmpassword: confirmPassword
+			};
 
 	        console.log("Registration Data:", registrationData);
 
@@ -500,7 +544,55 @@ function Register() {
         <div className="register-page">
 
             <Header />
+			
+			{showDigiLockerPrompt && !digilockerProfile && (
+			    <div className="dls-alert-overlay dls-confirm-overlay">
+			        <div className="dls-alert-popup dls-confirm-popup">
 
+			            <div className="dls-confirm-icon">
+			                <span>?</span>
+			            </div>
+
+			            <h3>DigiLocker Verification</h3>
+
+			            <p>
+			                Do you want to continue with DigiLocker
+			                to fetch your verified details?
+			            </p>
+
+			            <div className="dls-confirm-buttons">
+			                <button
+			                    type="button"
+			                    className="dls-confirm-yes"
+			                    onClick={() => {
+			                        setRegistrationMode("digilocker");
+			                        setShowDigiLockerPrompt(false);
+			                    }}
+			                >
+			                    <span>Yes, Continue</span>
+			                    <span className="dls-btn-arrow">→</span>
+			                </button>
+
+			                <button
+			                    type="button"
+			                    className="dls-confirm-no"
+			                    onClick={() => {
+			                        setRegistrationMode("manual");
+			                        setShowDigiLockerPrompt(false);
+			                    }}
+			                >
+			                    No, Continue Manually
+			                </button>
+			            </div>
+
+			            <div className="dls-confirm-footer">
+			                <span className="dls-secure-dot"></span>
+			                Secure &amp; Verified Registration
+			            </div>
+
+			        </div>
+			    </div>
+			)}
             <main className="dls">
 
                 <div className="dls-wrap">
@@ -511,7 +603,7 @@ function Register() {
                     </div>
 
                     {/* DigiLocker Login */}
-                    {!digilockerProfile && (
+                   {registrationMode === "digilocker" && !digilockerProfile && (
 
                         <div className="dls-login-card">
 
@@ -548,11 +640,12 @@ function Register() {
                     )}
 
                     {/* Registration Section */}
-                    {digilockerProfile && (
+                    {(registrationMode === "manual" || digilockerProfile) && (
 
                         <div className="dls-card">
 
                             {/* Success Banner */}
+							{registrationMode === "digilocker" && digilockerProfile && (
                             <div className="dls-status">
 
                                 <span className="dls-status-icon">✓</span>
@@ -565,6 +658,7 @@ function Register() {
                                 </div>
 
                             </div>
+							)}
 
                             <form className="dls-form" onSubmit={handleRegister}>
 
@@ -574,10 +668,17 @@ function Register() {
                                     <div className="dls-panel-head">
                                         <h3>Personal Details</h3>
 
-                                        <span className="dls-tag">
-                                            <FiLock className="dls-input-icon" />
-                                            Verified through DigiLocker
-                                        </span>
+										{registrationMode === "digilocker" && digilockerProfile ? (
+										    <span className="dls-tag">
+										        <FiLock className="dls-input-icon" />
+										        Verified through DigiLocker
+										    </span>
+										) : registrationMode === "manual" ? (
+										    <span className="dls-tag">
+										        <FiEdit className="dls-input-icon" />
+										        Enter Manually
+										    </span>
+										) : null}
                                     </div>
 
                                     <div className="dls-details dls-details-4">
@@ -593,20 +694,32 @@ function Register() {
                                         </div>
                                         <div className="dls-detail">
                                             <label>Candidate Name</label>
-                                            <input
-                                                type="text"
-                                                value={panDetails.name || "Not Available"}
-                                                readOnly
-                                            />
+											<input
+											    type="text"
+											    name="name"
+											    value={registrationMode === "digilocker" ? (panDetails.name || "") : manualName}
+											    onChange={(e) => setManualName(e.target.value)}
+											    placeholder="Enter Applicant Name"
+												autoComplete="new-password"
+											    readOnly={registrationMode === "digilocker"}
+											/>
                                         </div>
 
                                         <div className="dls-detail">
                                             <label>Date of Birth</label>
-                                            <input
-                                                type="text"
-                                                value={formatDob(panDetails.dob) || "Not Available"}
-                                                readOnly
-                                            />
+											<input
+											    type="text"
+											    name="dob"
+											    value={
+											        registrationMode === "digilocker"
+											            ? (formatDob(panDetails.dob) || "")
+											            : manualDob
+											    }
+											    onChange={(e) => setManualDob(e.target.value)}
+											    placeholder="Enter Date of Birth (DD-MM-YYYY)"
+												autoComplete="new-password"
+											    readOnly={registrationMode === "digilocker"}
+											/>
                                         </div>
 
 
@@ -615,11 +728,26 @@ function Register() {
 
                                         <div className="dls-detail">
                                             <label>Gender</label>
-                                            <input
-                                                type="text"
-                                                value={formatGender(panDetails.gender) || "Not Available"}
-                                                readOnly
-                                            />
+											{registrationMode === "digilocker" ? (
+											    <input
+											        type="text"
+											        className="reg-input"
+											        value={formatGender(panDetails.gender) || "Not Available"}
+											        readOnly
+											    />
+											) : (
+											    <select
+											        className="reg-input"
+											        name="gender"
+											        value={manualGender}
+											        onChange={(e) => setManualGender(e.target.value)}
+											    >
+											        <option value="">Select Gender</option>
+											        <option value="MALE">Male</option>
+											        <option value="FEMALE">Female</option>
+											        <option value="TRANSGENDER">Transgender</option>
+											    </select>
+											)}
                                         </div>
 
 										<div className="dls-detail">
@@ -627,11 +755,24 @@ function Register() {
 
 											<input
 											    type="text"
-											    value={panDetails.number || "Not Available"}
-											    readOnly
-											    onClick={() => {
-											        if (panDetails.number) {
-											            checkPanCardExist(panDetails.number);
+											    className="reg-input"
+											    name="pancard"
+											    value={
+											        registrationMode === "digilocker"
+											            ? (panDetails.number || "")
+											            : manualPan
+											    }
+											    onChange={(e) => setManualPan(e.target.value.toUpperCase())}
+											    placeholder="Enter PAN Number"
+											    readOnly={registrationMode === "digilocker"}
+											    maxLength={10}
+											    onBlur={() => {
+											        const pan = registrationMode === "digilocker"
+											            ? panDetails.number
+											            : manualPan;
+
+											        if (pan && pan.length === 10) {
+											            checkPanCardExist(pan);
 											        }
 											    }}
 											/>
@@ -651,17 +792,28 @@ function Register() {
 										    <label>Candidate Aadhaar Number</label>
 
 											<input
-											      type="text"
-											      value={panDetails.number || ""}
-											      placeholder="Aadhaar Number"
-											      readOnly
-											      onClick={() => {
-											          if (panDetails.number) {
-											              checkAadhaarCardExist(panDetails.number);
-											          }
-											      }}
-											  />
+											    type="text"
+											    className="reg-input"
+											    name="aadhaarcard"
+											    value={
+											        registrationMode === "digilocker"
+											            ? (panDetails.number || "")
+											            : manualAadhaar
+											    }
+											    onChange={(e) => setManualAadhaar(e.target.value.replace(/\D/g, ""))}
+											    placeholder="Enter Aadhaar Number"
+											    readOnly={registrationMode === "digilocker"}
+											    maxLength={12}
+												onBlur={() => {
+												    const aadhaar = registrationMode === "digilocker"
+												        ? panDetails.number
+												        : manualAadhaar;
 
+												    if (aadhaar) {
+												        checkAadhaarCardExist(aadhaar);
+												    }
+												}}
+											/>
 										    {aadhaarChecking && (
 										        <p className="dls-field-error">
 										            Checking Aadhaar number...
