@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import API_BASE_URL from '../../../../apiConfig';
 
 /* ===================================================================
    CONTENT – edit these to change the menu without touching the JSX
@@ -22,6 +23,7 @@ const NEWS = [
     { text: 'Beware of fraudulent websites and agents: apply only through this official portal', type: 'Update', date: '2026-11-10' },
 ];
 const TICKER_MS = 6000;
+const token = sessionStorage.getItem("token");
 
 const LOGOUT_URL = `${BASE}/logout`;
 
@@ -245,6 +247,63 @@ html.slrc-text-lg .slrc-app{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){
   .slrc-app *,.slrc-app *::before,.slrc-app *::after{animation:none!important;transition:none!important}
+}
+.logout-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.logout-popup {
+    width: 320px;
+    padding: 30px 25px;
+    background: #fff;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+    animation: logoutPopup 0.3s ease;
+}
+
+.logout-spinner {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #e5e7eb;
+    border-top: 4px solid #176b45;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    animation: logoutSpin 0.8s linear infinite;
+}
+
+.logout-popup h3 {
+    color: #176b45;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.logout-popup p {
+    color: #666;
+    font-size: 13px;
+    margin: 0;
+}
+
+@keyframes logoutSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes logoutPopup {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 `;
 
@@ -566,6 +625,7 @@ export default function SlrcDashboardHeader({
     active = 'dashboard',
     onLogout,
 }) {
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [large, setLarge] = useState(() => {
         try { return localStorage.getItem('slrc-text-lg') === '1'; } catch (e) { return false; }
     });
@@ -585,11 +645,28 @@ export default function SlrcDashboardHeader({
 	
 	
 
-    const handleLogout = onLogout || (() => { window.location.href = LOGOUT_URL; });
+    //const handleLogout = onLogout || (() => { window.location.href = LOGOUT_URL; });
+	const handleLogout = () => {
+	    setIsLoggingOut(true);
+	    sessionStorage.removeItem("token");
+
+	    setTimeout(() => {
+	        window.location.href = `${BASE}/login`;
+	    }, 3000);
+	};
 
     return (
         <div className="slrc-app">
             <style>{CSS}</style>
+			{isLoggingOut && (
+			    <div className="logout-overlay">
+			        <div className="logout-popup">
+			            <div className="logout-spinner"></div>
+			            <h3>Logging Out...</h3>
+			            <p>Please wait while we securely log you out.</p>
+			        </div>
+			    </div>
+			)}
             <IconSprite />
             <a className="skip-link" href="#main">Skip to main content</a>
 

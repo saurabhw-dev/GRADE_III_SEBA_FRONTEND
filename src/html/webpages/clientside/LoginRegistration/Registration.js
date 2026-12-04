@@ -479,6 +479,7 @@ function Register() {
 			    mobileno: mobile,
 			    aadhaarcard: registrationMode === "digilocker" ? panDetails.number : manualAadhaar,
 			    pancard: registrationMode === "digilocker" ? panDetails.number : manualPan,
+				verifiedwith: registrationMode === "digilocker" ? "digilocker" : "manual",
 			    password: password,
 			    confirmpassword: confirmPassword
 			};
@@ -705,22 +706,27 @@ function Register() {
 											/>
                                         </div>
 
-                                        <div className="dls-detail">
-                                            <label>Date of Birth</label>
-											<input
-											    type="text"
-											    name="dob"
-											    value={
-											        registrationMode === "digilocker"
-											            ? (formatDob(panDetails.dob) || "")
-											            : manualDob
-											    }
-											    onChange={(e) => setManualDob(e.target.value)}
-											    placeholder="Enter Date of Birth (DD-MM-YYYY)"
-												autoComplete="new-password"
-											    readOnly={registrationMode === "digilocker"}
-											/>
-                                        </div>
+										<div className="dls-detail">
+										    <label>Date of Birth</label>
+
+										    {registrationMode === "digilocker" ? (
+										        <input
+										            type="text"
+										            name="dob"
+										            value={formatDob(panDetails.dob) || ""}
+										            readOnly
+										        />
+										    ) : (
+										        <input
+										            type="date"
+										            name="dob"
+										            value={manualDob}
+										            onChange={(e) => setManualDob(e.target.value)}
+										            max={new Date().toISOString().split("T")[0]}
+										            autoComplete="off"
+										        />
+										    )}
+										</div>
 
 
 

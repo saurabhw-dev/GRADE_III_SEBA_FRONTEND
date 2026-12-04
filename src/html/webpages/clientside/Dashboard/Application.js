@@ -16,9 +16,13 @@ function Application() {
     const [fatherGuardianError, setFatherGuardianError] = useState('');
     const [motherName, setMotherName] = useState('');
     const [motherNameError, setMotherNameError] = useState('');
-	const [spouseName, setSpouseName] = useState('');
+    const [spouseName, setSpouseName] = useState('');
     const [category, setCategory] = useState('');
     const [categoryError, setCategoryError] = useState('');
+    const [caste, setCaste] = useState("");
+    const [casteError, setCasteError] = useState("");
+    const [otherCaste, setOtherCaste] = useState("");
+    const [otherCasteError, setOtherCasteError] = useState("");
     const [nationality, setNationality] = useState('Indian');
     const [nationalityError, setNationalityError] = useState('');
     const [religion, setReligion] = useState('');
@@ -27,10 +31,17 @@ function Application() {
     const [employmentExchangeError, setEmploymentExchangeError] = useState('');
     const [divyang, setDivyang] = useState('');
     const [divyangError, setDivyangError] = useState('');
+    const [percentageOfDisability, setPercentageOfDisability] = useState('');
+    const [divyangType, setDivyangType] = useState('');
+    const [percentageError, setPercentageError] = useState('');
+    const [divyangTypeError, setDivyangTypeError] = useState('');
     const [exServiceman, setExServiceman] = useState('');
     const [exServicemanError, setExServicemanError] = useState('');
+    //Martyr's Family Information
     const [martyrFamily, setMartyrFamily] = useState('');
     const [martyrFamilyError, setMartyrFamilyError] = useState('');
+    const [martyrFamilyFile, setMartyrFamilyFile] = useState(null);
+    const [martyrFamilyFileError, setMartyrFamilyFileError] = useState('');
     //address info
     const [permanentAddress1, setPermanentAddress1] = useState('');
     const [permanentAddress1Error, setPermanentAddress1Error] = useState('');
@@ -95,132 +106,141 @@ function Application() {
             return () => clearTimeout(timer);
         }
     }, [showAlert]);
-	
-	useEffect(() => {
-	    fetchRegistrationInfo();
-		fetchWebmasterInfo();
-	}, []);
-	
-	const fetchRegistrationInfo = async () => {
 
-	    try {
+    useEffect(() => {
+        fetchRegistrationInfo();
+        fetchWebmasterInfo();
+    }, []);
 
-	        const token = sessionStorage.getItem("token");
+    const fetchRegistrationInfo = async () => {
 
-	        const response = await fetch(
-	            `${API_BASE_URL}/api/application/get-registration-info`,
-	            {
-	                method: "POST",
-	                headers: {
-	                    "Content-Type": "application/json",
-	                    "Authorization": `Bearer ${token}`
-	                }
-	            }
-	        );
+        try {
 
-	        const result = await response.json();
+            const token = sessionStorage.getItem("token");
 
-	        if (result.success) {
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/get-registration-info`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
 
-	            console.log("Registration Information:", result.data);
-				setFullName(result.data.name || '');
-				if (result.data.dob) {
-				    const parts = result.data.dob.split('-');
-				    setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
-				}
-				setGender(
-				    result.data.gender
-				        ? result.data.gender.charAt(0).toUpperCase() +
-				          result.data.gender.slice(1).toLowerCase()
-				        : ''
-				);
-				setMobileNumber(result.data.mobileno || '');
+            const result = await response.json();
 
-	           
-	        } else {
+            if (result.success) {
 
-	            console.log(result.message);
+                console.log("Registration Information:", result.data);
+                setFullName(result.data.name || '');
+                if (result.data.dob) {
+                    const parts = result.data.dob.split('-');
+                    setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
+                }
+                setGender(
+                    result.data.gender
+                        ? result.data.gender.charAt(0).toUpperCase() +
+                        result.data.gender.slice(1).toLowerCase()
+                        : ''
+                );
+                setMobileNumber(result.data.mobileno || '');
 
-	        }
 
-	    } catch (error) {
+            } else {
 
-	        console.error("Error fetching registration information:", error);
+                console.log(result.message);
 
-	    }
-	};
-	
-	const fetchWebmasterInfo = async () => {
-	    try {
-	        const token = sessionStorage.getItem("token");
+            }
 
-	        const response = await fetch(
-	            `${API_BASE_URL}/api/application/get-webmaster-info`,
-	            {
-	                method: "POST",
-	                headers: {
-	                    "Content-Type": "application/json",
-	                    "Authorization": `Bearer ${token}`
-	                }
-	            }
-	        );
+        } catch (error) {
 
-	        const result = await response.json();
+            console.error("Error fetching registration information:", error);
 
-	        if (result.success) {
-	            const data = result.data;
+        }
+    };
 
-	            setFullName(data.fullName || '');
+    const fetchWebmasterInfo = async () => {
+        try {
+            const token = sessionStorage.getItem("token");
 
-	            if (data.dob) {
-	                const parts = data.dob.split('-');
-	                setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
-	            }
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/get-webmaster-info`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
 
-	            setGender(
-	                data.gender
-	                    ? data.gender.charAt(0).toUpperCase() +
-	                      data.gender.slice(1).toLowerCase()
-	                    : ''
-	            );
+            const result = await response.json();
 
-	            setFatherGuardianName(data.fatherGuardianName || '');
-	            setMotherName(data.motherName || '');
-	            setSpouseName(data.spouseName || '');
+            if (result.success) {
+                const data = result.data;
 
-	            setCategory(data.category || '');
-	            setNationality(data.nationality || '');
-	            setReligion(data.religion || '');
+                setFullName(data.fullName || '');
 
-	            setPermanentAddress1(data.permanentAddress1 || '');
-	            setPermanentAddress2(data.permanentAddress2 || '');
-	            setPermanentAddress3(data.permanentAddress3 || '');
-	            setPermanentCity(data.permanentCity || '');
-	            setPermanentPoliceStation(data.permanentPoliceStation || '');
-	            setPermanentPin(data.permanentPin || '');
-	            setPermanentDistrict(data.permanentDistrict || '');
+                if (data.dob) {
+                    const parts = data.dob.split('-');
+                    setDob(`${parts[2]}-${parts[1]}-${parts[0]}`);
+                }
 
-	            setPresentAddress1(data.presentAddress1 || '');
-	            setPresentAddress2(data.presentAddress2 || '');
-	            setPresentAddress3(data.presentAddress3 || '');
-	            setPresentCity(data.presentCity || '');
-	            setPresentPoliceStation(data.presentPoliceStation || '');
-	            setPresentPin(data.presentPin || '');
-	            setPresentDistrict(data.presentDistrict || '');
+                setGender(
+                    data.gender
+                        ? data.gender.charAt(0).toUpperCase() +
+                        data.gender.slice(1).toLowerCase()
+                        : ''
+                );
 
-	            setMobileNumber(data.mobileNumber || '');
-	            setEmail(data.email || '');
+                setFatherGuardianName(data.fatherGuardianName || '');
+                setMotherName(data.motherName || '');
+                setSpouseName(data.spouseName || '');
 
-	            console.log("Webmaster information loaded successfully:", data);
+                setCategory(data.category || '');
+                setCaste(data.obcmobcsubcategory || '');
+                setOtherCaste(data.obcmobcsubcategory_othercaste || '');
+                setNationality(data.nationality || '');
+                setReligion(data.religion || '');
 
-	        } else {
-	            console.log("Webmaster Info:", result.message);
-	        }
+                setPermanentAddress1(data.permanentAddress1 || '');
+                setPermanentAddress2(data.permanentAddress2 || '');
+                setPermanentAddress3(data.permanentAddress3 || '');
+                setPermanentCity(data.permanentCity || '');
+                setPermanentPoliceStation(data.permanentPoliceStation || '');
+                setPermanentPin(data.permanentPin || '');
+                setPermanentDistrict(data.permanentDistrict || '');
 
-	    } catch (error) {
-	        console.error("Error fetching webmaster information:", error);
-	    }
-	};
+                setPresentAddress1(data.presentAddress1 || '');
+                setPresentAddress2(data.presentAddress2 || '');
+                setPresentAddress3(data.presentAddress3 || '');
+                setPresentCity(data.presentCity || '');
+                setPresentPoliceStation(data.presentPoliceStation || '');
+                setPresentPin(data.presentPin || '');
+                setPresentDistrict(data.presentDistrict || '');
+
+                setMobileNumber(data.mobileNumber || '');
+                setEmail(data.email || '');
+
+                setMartyrFamily(data.martyrFamily || '');
+
+                setDivyang(data.divyang || '');
+                setPercentageOfDisability(data.divyang_percentage || '');
+                setDivyangType(data.divyang_type || '');
+                setEmploymentExchangeNumber(data.employmentExchangeNumber || '');
+
+                console.log("Webmaster information loaded successfully:", data);
+
+            } else {
+                console.log("Webmaster Info:", result.message);
+            }
+
+        } catch (error) {
+            console.error("Error fetching webmaster information:", error);
+        }
+    };
     const handleNext = async () => {
 
         if (currentStep === 1) {
@@ -288,6 +308,24 @@ function Application() {
                 setDivyangError('Please select Yes or No for Divyang.');
                 isValid = false;
             }
+            if (divyang === "YES") {
+
+                if (!percentageOfDisability) {
+                    setPercentageError('Please enter percentage of disability');
+                    isValid = false;
+                } else if (
+                    Number(percentageOfDisability) < 1 ||
+                    Number(percentageOfDisability) > 100
+                ) {
+                    setPercentageError('Percentage must be between 1 and 100');
+                    isValid = false;
+                }
+
+                if (!divyangType) {
+                    setDivyangTypeError('Please select Divyang Type');
+                    isValid = false;
+                }
+            }
 
             if (!exServiceman) {
                 setExServicemanError('Please select Ex-Serviceman status.');
@@ -297,7 +335,10 @@ function Application() {
                 setMartyrFamilyError('Please select YES or NO.');
                 isValid = false;
             }
-
+            if (martyrFamily === 'YES' && !martyrFamilyFile) {
+                setMartyrFamilyFileError('Please upload the supporting PDF document.');
+                return;
+            }
             if (!permanentAddress1.trim()) {
                 setPermanentAddress1Error('Please enter Permanent Address 1.');
                 isValid = false;
@@ -389,27 +430,33 @@ function Application() {
             }
 
             console.log("called submit api");
-			if (!isPresentAddressDifferent) {
-			    setPresentAddress1(permanentAddress1);
-			    setPresentAddress2(permanentAddress2);
-			    setPresentAddress3(permanentAddress3);
-			    setPresentCity(permanentCity);
-			    setPresentPoliceStation(permanentPoliceStation);
-			    setPresentPin(permanentPin);
-			    setPresentDistrict(permanentDistrict);
-			}
+            if (!isPresentAddressDifferent) {
+                setPresentAddress1(permanentAddress1);
+                setPresentAddress2(permanentAddress2);
+                setPresentAddress3(permanentAddress3);
+                setPresentCity(permanentCity);
+                setPresentPoliceStation(permanentPoliceStation);
+                setPresentPin(permanentPin);
+                setPresentDistrict(permanentDistrict);
+            }
             const applicationData = {
                 fullName: fullName,
                 dob: dob,
                 gender: gender,
                 fatherGuardianName: fatherGuardianName,
                 motherName: motherName,
-				spouseName: spouseName,
+                spouseName: spouseName,
                 category: category,
+                caste: category === "OBC/MOBC" ? caste : "",
+                otherCaste: category === "OBC/MOBC" && caste === "OTHERS"
+                    ? otherCaste
+                    : "",
                 nationality: nationality,
                 religion: religion,
                 employmentExchangeNumber: employmentExchangeNumber,
                 divyang: divyang,
+                percentageOfDisability: divyang === "YES" ? percentageOfDisability : "",
+                divyangType: divyang === "YES" ? divyangType : "",
                 exServiceman: exServiceman,
                 martyrFamily: martyrFamily,
 
@@ -436,21 +483,31 @@ function Application() {
             };
 
             try {
+                const formData = new FormData();
+
+                // Existing application data
+                Object.keys(applicationData).forEach((key) => {
+                    formData.append(key, applicationData[key] ?? '');
+                });
+
+                // PDF file
+                if (martyrFamily === 'YES' && martyrFamilyFile) {
+                    formData.append('martyrFamilyFile', martyrFamilyFile);
+                }
                 const response = await fetch(
                     `${API_BASE_URL}/api/application/save-personal-info`,
                     {
                         method: "POST",
                         headers: {
-                            "Content-Type": "application/json",
                             "Authorization": `Bearer ${token}`
                         },
                         credentials: "include",
-                        body: JSON.stringify(applicationData)
+                        body: formData
                     }
                 );
 
                 const data = await response.json();
-      
+
                 if (response.ok && data.success) {
                     showCustomAlert(
                         'success',
@@ -1360,6 +1417,220 @@ function Application() {
 				        animation: none;
 				    }
 				}
+				/* PDF Upload Field */
+				.reg-field input[type="file"] {
+				    display: block;
+				    width: 100%;
+				    padding: 10px 12px;
+				    margin-top: 8px;
+				    background: #f8fafc;
+				    border: 1px dashed #9ca3af;
+				    border-radius: 6px;
+				    font-size: 13px;
+				    color: #374151;
+				    cursor: pointer;
+				    box-sizing: border-box;
+				}
+
+				.reg-field input[type="file"]:hover {
+				    border-color: #2563eb;
+				    background: #f0f7ff;
+				}
+
+				.reg-field input[type="file"]::file-selector-button {
+				    background: #2563eb;
+				    color: #ffffff;
+				    border: none;
+				    padding: 8px 16px;
+				    margin-right: 12px;
+				    border-radius: 4px;
+				    font-size: 13px;
+				    font-weight: 500;
+				    cursor: pointer;
+				}
+
+				.reg-field input[type="file"]::file-selector-button:hover {
+				    background: #1d4ed8;
+				}
+
+				.reg-sub-panel {
+				    grid-column: 1 / -1;
+				    background: #f5faff;
+				    border: 1px solid #c9e2f5;
+				    border-radius: 6px;
+				    margin-top: 5px;
+				    overflow: hidden;
+				}
+
+				.reg-sub-panel__head {
+				    background: #e7f3fc;
+				    border-bottom: 1px solid #c9e2f5;
+				    padding: 10px 14px;
+				}
+
+				.reg-sub-panel__head h4 {
+				    margin: 0;
+				    color: #287ca8;
+				    font-size: 14px;
+				    font-weight: 600;
+				}
+
+				.reg-sub-panel__body {
+				    padding: 15px;
+				}
+				.reg-divyang-type {
+				    width: 100%;
+				    min-width: 0;
+				}
+
+				.reg-divyang-select {
+				    width: 100%;
+				    height: 42px;
+				    padding: 8px 12px;
+				    font-size: 13px;
+				    color: #333;
+				    background-color: #fff;
+				    border: 1px solid #ced4da;
+				    border-radius: 5px;
+				    cursor: pointer;
+				    outline: none;
+				}
+
+				.reg-divyang-select:focus {
+				    border-color: #80bdff;
+				    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.12);
+				}
+
+				.reg-divyang-select option {
+				    padding: 10px;
+				    font-size: 13px;
+				    white-space: normal;
+				    line-height: 1.6;
+				}
+
+				/* Desktop */
+				.reg-divyang-type {
+				    width: 100%;
+				    min-width: 0;
+				}
+
+				.reg-divyang-select {
+				    width: 100%;
+				    min-height: 42px;
+				    padding: 9px 12px;
+				    font-size: 13px;
+				    border: 1px solid #ced4da;
+				    border-radius: 5px;
+				    background: #fff;
+				    color: #333;
+				}
+
+				/* Mobile Responsive */
+				@media (max-width: 768px) {
+
+				    .reg-sub-panel {
+				        width: 100%;
+				        margin-top: 10px;
+				    }
+
+				    .reg-sub-panel__body {
+				        padding: 12px;
+				    }
+
+				    .reg-sub-panel .reg-grid {
+				        grid-template-columns: 1fr !important;
+				        gap: 12px;
+				    }
+
+				    .reg-divyang-type {
+				        width: 100%;
+				    }
+
+				    .reg-divyang-select {
+				        width: 100%;
+				        min-height: 44px;
+				        font-size: 12px;
+				        padding: 10px;
+				    }
+
+				    .reg-sub-panel__head h4 {
+				        font-size: 13px;
+				    }
+
+				    .reg-field label {
+				        font-size: 12px;
+				        line-height: 1.5;
+				    }
+				}
+
+				/* Small Mobile */
+				@media (max-width: 480px) {
+
+				    .reg-sub-panel__body {
+				        padding: 10px;
+				    }
+
+				    .reg-divyang-select {
+				        font-size: 12px;
+				        min-height: 46px;
+				    }
+
+				    .reg-sub-panel .reg-grid {
+				        grid-template-columns: 1fr !important;
+				    }
+				}
+				/* Caste Information Panel - Same style as Divyang Information */
+				.caste-info-panel {
+				    grid-column: 1 / -1;
+				    width: 100%;
+				    background: #f4faff;
+				    border: 1px solid #cfe2f3;
+				    border-radius: 5px;
+				    margin-top: 8px;
+				    box-sizing: border-box;
+				    overflow: hidden;
+				}
+
+				.caste-info-header {
+				    background: #e5f3fc;
+				    color: #3980a5;
+				    font-weight: 600;
+				    font-size: 13px;
+				    padding: 10px 13px;
+				    border-bottom: 1px solid #cfe2f3;
+				}
+
+				.caste-info-body {
+				    display: grid;
+				    grid-template-columns: 1fr;
+				    gap: 18px;
+				    padding: 14px;
+				    box-sizing: border-box;
+				}
+
+				.caste-info-panel.has-other-caste .caste-info-body {
+				    grid-template-columns: 1fr 1fr;
+				}
+
+				.caste-info-body .reg-field {
+				    min-width: 0;
+				    margin: 0;
+				}
+
+				.caste-info-body .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+
+				/* Mobile Responsive */
+				@media (max-width: 600px) {
+				    .caste-info-body,
+				    .caste-info-panel.has-other-caste .caste-info-body {
+				        grid-template-columns: 1fr;
+				        gap: 12px;
+				        padding: 11px;
+				    }
+				}
 
 
             `}</style>
@@ -1440,6 +1711,7 @@ function Application() {
                                             placeholder="Enter full name"
                                             autoComplete="new-password"
                                             value={fullName}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setFullName(e.target.value);
                                                 setFullNameError('');
@@ -1522,6 +1794,7 @@ function Application() {
                                             placeholder="Enter Father/ Guardian name"
                                             autoComplete="new-password"
                                             value={fatherGuardianName}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setFatherGuardianName(e.target.value);
                                                 setFatherGuardianError('');
@@ -1547,8 +1820,9 @@ function Application() {
                                             name="spousename"
                                             placeholder="Enter Spouse name"
                                             autoComplete="new-password"
-											value={spouseName}
-											onChange={(e) => setSpouseName(e.target.value)}
+                                            value={spouseName}
+                                            style={{ textTransform: "uppercase" }}
+                                            onChange={(e) => setSpouseName(e.target.value)}
                                         />
                                     </div>
 
@@ -1564,6 +1838,7 @@ function Application() {
                                             placeholder="Enter Mother name"
                                             autoComplete="new-password"
                                             value={motherName}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setMotherName(e.target.value);
                                                 setMotherNameError('');
@@ -1586,11 +1861,14 @@ function Application() {
                                             value={category}
                                             onChange={(e) => {
                                                 setCategory(e.target.value);
-                                                setCategoryError('');
+                                                setCategoryError("");
+
+                                                setCaste("");
+                                                setCasteError("");
                                             }}
                                         >
                                             <option value="">Select Category</option>
-                                            <option value="General">General</option>
+                                            <option value="GENERAL">GENERAL</option>
                                             <option value="SC">SC</option>
                                             <option value="STP">STP</option>
                                             <option value="STH">STH</option>
@@ -1601,6 +1879,76 @@ function Application() {
                                             <small className="reg-error-msg">{categoryError}</small>
                                         )}
                                     </div>
+
+                                    {category === "OBC/MOBC" && (
+                                        <div className={`caste-info-panel ${caste === "OTHERS" ? "has-other-caste" : ""}`}>
+
+                                            <div className="caste-info-header">
+                                                Caste Information
+                                            </div>
+
+                                            <div className="caste-info-body">
+
+                                                <div className="reg-field">
+                                                    <label>
+                                                        Caste <span className="reg-req">*</span>
+                                                    </label>
+
+                                                    <select
+                                                        className={`reg-input ${casteError ? 'reg-input--error' : ''}`}
+                                                        name="caste"
+                                                        value={caste}
+                                                        onChange={(e) => {
+                                                            setCaste(e.target.value);
+                                                            setCasteError("");
+                                                            setOtherCaste("");
+                                                            setOtherCasteError("");
+                                                        }}
+                                                    >
+                                                        <option value="">SELECT</option>
+                                                        <option value="TGL/EX-TGL">TGL/EX-TGL</option>
+                                                        <option value="MORAN">MORAN</option>
+                                                        <option value="MOTAK">MOTAK</option>
+                                                        <option value="TAI-AHOM">TAI-AHOM</option>
+                                                        <option value="CHUTIA">CHUTIA</option>
+                                                        <option value="KOCH-RAJBONGSHI">KOCH-RAJBONGSHI</option>
+                                                        <option value="MORIA/GORIA MORIA">MORIA/GORIA MORIA</option>
+                                                        <option value="OTHERS">OTHERS</option>
+                                                    </select>
+
+                                                    {casteError && (
+                                                        <small className="reg-error-msg">{casteError}</small>
+                                                    )}
+                                                </div>
+
+                                                {caste === "OTHERS" && (
+                                                    <div className="reg-field">
+                                                        <label>
+                                                            Other Caste <span className="reg-req">*</span>
+                                                        </label>
+
+                                                        <input
+                                                            type="text"
+                                                            className={`reg-input ${otherCasteError ? 'reg-input--error' : ''}`}
+                                                            name="otherCaste"
+                                                            placeholder="ENTER OTHER CASTE"
+                                                            value={otherCaste}
+                                                            onChange={(e) => {
+                                                                setOtherCaste(e.target.value.toUpperCase());
+                                                                setOtherCasteError("");
+                                                            }}
+                                                            autoComplete="off"
+                                                        />
+
+                                                        {otherCasteError && (
+                                                            <small className="reg-error-msg">{otherCasteError}</small>
+                                                        )}
+                                                    </div>
+                                                )}
+
+                                            </div>
+                                        </div>
+                                    )}
 
                                     <div className="reg-field">
                                         <label>
@@ -1616,12 +1964,37 @@ function Application() {
                                                 setNationalityError('');
                                             }}
                                         >
-                                            <option value="Indian">Indian</option>
-                                            <option value="Other">Other</option>
+                                            <option value="INDIAN">INDIAN</option>
+                                            <option value="OTHER">OTHER</option>
                                         </select>
 
                                         {nationalityError && (
                                             <small className="reg-error-msg">{nationalityError}</small>
+                                        )}
+                                    </div>
+
+                                    <div className="reg-field">
+                                        <label>
+                                            Registration Number of Employment Exchange of Assam
+                                            <span className="reg-req">*</span>
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            className={`reg-input ${employmentExchangeError ? 'reg-input--error' : ''}`}
+                                            name="employmentExchangeNumber"
+                                            placeholder="Enter Registration Number"
+                                            maxLength={30}
+                                            autoComplete="new-password"
+                                            value={employmentExchangeNumber}
+                                            onChange={(e) => {
+                                                setEmploymentExchangeNumber(e.target.value);
+                                                setEmploymentExchangeError('');
+                                            }}
+                                        />
+
+                                        {employmentExchangeError && (
+                                            <small className="reg-error-msg">{employmentExchangeError}</small>
                                         )}
                                     </div>
 
@@ -1640,12 +2013,12 @@ function Application() {
                                             }}
                                         >
                                             <option value="">Select Religion</option>
-                                            <option value="Hindu">Hindu</option>
-                                            <option value="Muslim">Muslim</option>
-                                            <option value="Sikh">Sikh</option>
-                                            <option value="Christian">Christian</option>
-                                            <option value="Jain">Jain</option>
-                                            <option value="Others">Others</option>
+                                            <option value="HINDU">HINDU</option>
+                                            <option value="MUSLIM">MUSLIM</option>
+                                            <option value="SIKH">SIKH</option>
+                                            <option value="CHRISTIAN">CHRISTIAN</option>
+                                            <option value="JAIN">JAIN</option>
+                                            <option value="OTHERS">OTHERS</option>
                                         </select>
 
                                         {religionError && (
@@ -1655,6 +2028,8 @@ function Application() {
 
 
 
+
+
                                 </div>
 
 
@@ -1666,168 +2041,8 @@ function Application() {
 
                         </section>
                         <br />
-                        <section className="reg-panel">
-
-                            <div className="reg-panel__head">
-                                <h3>Additional Applicant Information</h3>
-                            </div>
-
-                            <div className="reg-panel__body">
-
-                                <div className="reg-grid">
-
-                                    <div className="reg-field">
-                                        <label>
-                                            Registration Number of Employment Exchange of Assam
-                                            <span className="reg-req">*</span>
-                                        </label>
-
-                                        <input
-                                            type="text"
-                                            className={`reg-input ${employmentExchangeError ? 'reg-input--error' : ''}`}
-                                            name="employmentExchangeNumber"
-                                            placeholder="Enter Registration Number"
-                                            autoComplete="new-password"
-                                            value={employmentExchangeNumber}
-                                            onChange={(e) => {
-                                                setEmploymentExchangeNumber(e.target.value);
-                                                setEmploymentExchangeError('');
-                                            }}
-                                        />
-
-                                        {employmentExchangeError && (
-                                            <small className="reg-error-msg">{employmentExchangeError}</small>
-                                        )}
-                                    </div>
-
-                                    {/* Divyang */}
-                                    <div className="reg-field">
-                                        <label>
-                                            Are You Divyang (Persons with Disability)?
-                                            <span className="reg-req">*</span>
-                                        </label>
-
-                                        <select
-                                            className={`reg-input ${divyangError ? 'reg-input--error' : ''}`}
-                                            name="divyang"
-                                            value={divyang}
-                                            onChange={(e) => {
-                                                setDivyang(e.target.value);
-                                                setDivyangError('');
-                                            }}
-                                        >
-                                            <option value="">Select</option>
-                                            <option value="Yes">Yes</option>
-                                            <option value="No">No</option>
-                                        </select>
-
-                                        {divyangError && (
-                                            <small className="reg-error-msg">{divyangError}</small>
-                                        )}
-                                    </div>
-
-                                    {/* Ex-Serviceman */}
-                                    <div className="reg-field">
-                                        <label>
-                                            Ex-Serviceman
-                                            <span className="reg-req">*</span>
-                                        </label>
-
-                                        <select
-                                            className={`reg-input ${exServicemanError ? 'reg-input--error' : ''}`}
-                                            name="exServiceman"
-                                            value={exServiceman}
-                                            onChange={(e) => {
-                                                setExServiceman(e.target.value);
-                                                setExServicemanError('');
-                                            }}
-                                        >
-                                            <option value="">Select</option>
-                                            <option value="Yes">Yes</option>
-                                            <option value="No">No</option>
-                                        </select>
-
-                                        {exServicemanError && (
-                                            <small className="reg-error-msg">{exServicemanError}</small>
-                                        )}
-                                    </div>
 
 
-
-
-                                </div>
-
-
-
-
-
-                            </div>
-
-
-                        </section>
-
-                        {/* ==================== MARTYR'S FAMILY INFORMATION ==================== */}
-                        <br />
-                        <section className="reg-panel">
-
-                            <div className="reg-panel__head">
-                                <h3>Martyr's Family Information</h3>
-                            </div>
-
-                            <div className="reg-panel__body">
-
-                                <p className="reg-tag">
-                                    Assam Public Service (Preferential Appointment) Rules, 1999
-                                </p>
-
-                                <div
-                                    className="reg-field"
-                                    role="radiogroup"
-                                    aria-required="true"
-                                    aria-label="Are you a family member of martyr?"
-                                >
-                                    <label>
-                                        Are you a family member of martyr?
-                                        <span className="reg-req">*</span>
-                                    </label>
-
-                                    <div className="reg-choices">
-                                        <label className="reg-choice">
-                                            <input
-                                                type="radio"
-                                                name="martyr_family"
-                                                value="YES"
-                                                checked={martyrFamily === 'YES'}
-                                                onChange={(e) => {
-                                                    setMartyrFamily(e.target.value);
-                                                    setMartyrFamilyError('');
-                                                }}
-                                            />
-                                            <span>YES</span>
-                                        </label>
-
-                                        <label className="reg-choice">
-                                            <input
-                                                type="radio"
-                                                name="martyr_family"
-                                                value="NO"
-                                                checked={martyrFamily === 'NO'}
-                                                onChange={(e) => {
-                                                    setMartyrFamily(e.target.value);
-                                                    setMartyrFamilyError('');
-                                                }}
-                                            />
-                                            <span>NO</span>
-                                        </label>
-                                    </div>
-
-                                    {martyrFamilyError && (
-                                        <small className="reg-error-msg">{martyrFamilyError}</small>
-                                    )}
-                                </div>
-                            </div>
-
-                        </section>
 
                         <br />
 
@@ -1854,8 +2069,9 @@ function Application() {
                                             className={`reg-input ${permanentAddress1Error ? 'reg-input--error' : ''}`}
                                             name="permanentAddress1"
                                             placeholder="House no. / Building"
-                                            autoComplete="new-password"
+                                            autoComplete="off"
                                             value={permanentAddress1}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setPermanentAddress1(e.target.value);
                                                 setPermanentAddress1Error('');
@@ -1877,8 +2093,9 @@ function Application() {
                                             className={`reg-input ${permanentAddress2Error ? 'reg-input--error' : ''}`}
                                             name="permanentAddress2"
                                             placeholder="Street / Locality"
-                                            autoComplete="new-password"
+                                            autoComplete="off"
                                             value={permanentAddress2}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setPermanentAddress2(e.target.value);
                                                 setPermanentAddress2Error('');
@@ -1900,8 +2117,9 @@ function Application() {
                                             className={`reg-input ${permanentAddress3Error ? 'reg-input--error' : ''}`}
                                             name="permanentAddress3"
                                             placeholder="Landmark / Area"
-                                            autoComplete="new-password"
+                                            autoComplete="off"
                                             value={permanentAddress3}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setPermanentAddress3(e.target.value);
                                                 setPermanentAddress3Error('');
@@ -1923,8 +2141,9 @@ function Application() {
                                             className={`reg-input ${permanentCityError ? 'reg-input--error' : ''}`}
                                             name="permanentCity"
                                             placeholder="Enter City / Village"
-                                            autoComplete="new-password"
+                                            autoComplete="off"
                                             value={permanentCity}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setPermanentCity(e.target.value);
                                                 setPermanentCityError('');
@@ -1946,8 +2165,9 @@ function Application() {
                                             className={`reg-input ${permanentPoliceStationError ? 'reg-input--error' : ''}`}
                                             name="permanentPoliceStation"
                                             placeholder="Enter Police Station"
-                                            autoComplete="new-password"
+                                            autoComplete="off"
                                             value={permanentPoliceStation}
+                                            style={{ textTransform: "uppercase" }}
                                             onChange={(e) => {
                                                 setPermanentPoliceStation(e.target.value);
                                                 setPermanentPoliceStationError('');
@@ -1999,41 +2219,41 @@ function Application() {
                                             }}
                                         >
                                             <option value="">SELECT</option>
-                                            <option value="Bajali">Bajali</option>
-                                            <option value="Baksa">Baksa</option>
-                                            <option value="Barpeta">Barpeta</option>
-                                            <option value="Biswanath">Biswanath</option>
-                                            <option value="Bongaigaon">Bongaigaon</option>
-                                            <option value="Cachar">Cachar</option>
-                                            <option value="Charaideo">Charaideo</option>
-                                            <option value="Chirang">Chirang</option>
-                                            <option value="Darrang">Darrang</option>
-                                            <option value="Dhemaji">Dhemaji</option>
-                                            <option value="Dhubri">Dhubri</option>
-                                            <option value="Dibrugarh">Dibrugarh</option>
-                                            <option value="Dima Hasao">Dima Hasao</option>
-                                            <option value="Goalpara">Goalpara</option>
-                                            <option value="Golaghat">Golaghat</option>
-                                            <option value="Hailakandi">Hailakandi</option>
-                                            <option value="Hojai">Hojai</option>
-                                            <option value="Jorhat">Jorhat</option>
-                                            <option value="Kamrup">Kamrup</option>
-                                            <option value="Kamrup Metropolitan">Kamrup Metropolitan</option>
-                                            <option value="Karbi Anglong">Karbi Anglong</option>
-                                            <option value="Karimganj">Karimganj</option>
-                                            <option value="Kokrajhar">Kokrajhar</option>
-                                            <option value="Lakhimpur">Lakhimpur</option>
-                                            <option value="Majuli">Majuli</option>
-                                            <option value="Morigaon">Morigaon</option>
-                                            <option value="Nagaon">Nagaon</option>
-                                            <option value="Nalbari">Nalbari</option>
-                                            <option value="Sivasagar">Sivasagar</option>
-                                            <option value="Sonitpur">Sonitpur</option>
-                                            <option value="South Salmara-Mancachar">South Salmara-Mancachar</option>
-                                            <option value="Tamulpur">Tamulpur</option>
-                                            <option value="Tinsukia">Tinsukia</option>
-                                            <option value="Udalguri">Udalguri</option>
-                                            <option value="West Karbi Anglong">West Karbi Anglong</option>
+                                            <option value="BAJALI">BAJALI</option>
+                                            <option value="BAKSA">BAKSA</option>
+                                            <option value="BARPETA">BARPETA</option>
+                                            <option value="BISWANATH">BISWANATH</option>
+                                            <option value="BONGAIGAON">BONGAIGAON</option>
+                                            <option value="CACHAR">CACHAR</option>
+                                            <option value="CHARAIDEO">CHARAIDEO</option>
+                                            <option value="CHIRANG">CHIRANG</option>
+                                            <option value="DARRANG">DARRANG</option>
+                                            <option value="DHEMAJI">DHEMAJI</option>
+                                            <option value="DHUBRI">DHUBRI</option>
+                                            <option value="DIBRUGARH">DIBRUGARH</option>
+                                            <option value="DIMA HASAO">DIMA HASAO</option>
+                                            <option value="GOALPARA">GOALPARA</option>
+                                            <option value="GOLAGHAT">GOLAGHAT</option>
+                                            <option value="HAILAKANDI">HAILAKANDI</option>
+                                            <option value="HOJAI">HOJAI</option>
+                                            <option value="JORHAT">JORHAT</option>
+                                            <option value="KAMRUP">KAMRUP</option>
+                                            <option value="KAMRUP METROPOLITAN">KAMRUP METROPOLITAN</option>
+                                            <option value="KARBI ANGLONG">KARBI ANGLONG</option>
+                                            <option value="KARIMGANJ">KARIMGANJ</option>
+                                            <option value="KOKRAJHAR">KOKRAJHAR</option>
+                                            <option value="LAKHIMPUR">LAKHIMPUR</option>
+                                            <option value="MAJULI">MAJULI</option>
+                                            <option value="MORIGAON">MORIGAON</option>
+                                            <option value="NAGAON">NAGAON</option>
+                                            <option value="NALBARI">NALBARI</option>
+                                            <option value="SIVASAGAR">SIVASAGAR</option>
+                                            <option value="SONITPUR">SONITPUR</option>
+                                            <option value="SOUTH SALMARA-MANCACHAR">SOUTH SALMARA-MANCACHAR</option>
+                                            <option value="TAMULPUR">TAMULPUR</option>
+                                            <option value="TINSUKIA">TINSUKIA</option>
+                                            <option value="UDALGURI">UDALGURI</option>
+                                            <option value="WEST KARBI ANGLONG">WEST KARBI ANGLONG</option>
                                         </select>
 
                                         {permanentDistrictError && (
@@ -2078,6 +2298,7 @@ function Application() {
                                                     placeholder="House no. / Building"
                                                     autoComplete="new-password"
                                                     value={presentAddress1}
+                                                    style={{ textTransform: "uppercase" }}
                                                     onChange={(e) => {
                                                         setPresentAddress1(e.target.value);
                                                         setPresentAddress1Error('');
@@ -2101,6 +2322,7 @@ function Application() {
                                                     placeholder="Street / Locality"
                                                     autoComplete="new-password"
                                                     value={presentAddress2}
+                                                    style={{ textTransform: "uppercase" }}
                                                     onChange={(e) => {
                                                         setPresentAddress2(e.target.value);
                                                         setPresentAddress2Error('');
@@ -2124,6 +2346,7 @@ function Application() {
                                                     placeholder="Landmark / Area"
                                                     autoComplete="new-password"
                                                     value={presentAddress3}
+                                                    style={{ textTransform: "uppercase" }}
                                                     onChange={(e) => {
                                                         setPresentAddress3(e.target.value);
                                                         setPresentAddress3Error('');
@@ -2147,6 +2370,7 @@ function Application() {
                                                     placeholder="Enter City / Village"
                                                     autoComplete="new-password"
                                                     value={presentCity}
+                                                    style={{ textTransform: "uppercase" }}
                                                     onChange={(e) => {
                                                         setPresentCity(e.target.value);
                                                         setPresentCityError('');
@@ -2170,6 +2394,7 @@ function Application() {
                                                     placeholder="Enter Police Station"
                                                     autoComplete="new-password"
                                                     value={presentPoliceStation}
+                                                    style={{ textTransform: "uppercase" }}
                                                     onChange={(e) => {
                                                         setPresentPoliceStation(e.target.value);
                                                         setPresentPoliceStationError('');
@@ -2221,41 +2446,41 @@ function Application() {
                                                     }}
                                                 >
                                                     <option value="">SELECT</option>
-                                                    <option value="Bajali">Bajali</option>
-                                                    <option value="Baksa">Baksa</option>
-                                                    <option value="Barpeta">Barpeta</option>
-                                                    <option value="Biswanath">Biswanath</option>
-                                                    <option value="Bongaigaon">Bongaigaon</option>
-                                                    <option value="Cachar">Cachar</option>
-                                                    <option value="Charaideo">Charaideo</option>
-                                                    <option value="Chirang">Chirang</option>
-                                                    <option value="Darrang">Darrang</option>
-                                                    <option value="Dhemaji">Dhemaji</option>
-                                                    <option value="Dhubri">Dhubri</option>
-                                                    <option value="Dibrugarh">Dibrugarh</option>
-                                                    <option value="Dima Hasao">Dima Hasao</option>
-                                                    <option value="Goalpara">Goalpara</option>
-                                                    <option value="Golaghat">Golaghat</option>
-                                                    <option value="Hailakandi">Hailakandi</option>
-                                                    <option value="Hojai">Hojai</option>
-                                                    <option value="Jorhat">Jorhat</option>
-                                                    <option value="Kamrup">Kamrup</option>
-                                                    <option value="Kamrup Metropolitan">Kamrup Metropolitan</option>
-                                                    <option value="Karbi Anglong">Karbi Anglong</option>
-                                                    <option value="Karimganj">Karimganj</option>
-                                                    <option value="Kokrajhar">Kokrajhar</option>
-                                                    <option value="Lakhimpur">Lakhimpur</option>
-                                                    <option value="Majuli">Majuli</option>
-                                                    <option value="Morigaon">Morigaon</option>
-                                                    <option value="Nagaon">Nagaon</option>
-                                                    <option value="Nalbari">Nalbari</option>
-                                                    <option value="Sivasagar">Sivasagar</option>
-                                                    <option value="Sonitpur">Sonitpur</option>
-                                                    <option value="South Salmara-Mancachar">South Salmara-Mancachar</option>
-                                                    <option value="Tamulpur">Tamulpur</option>
-                                                    <option value="Tinsukia">Tinsukia</option>
-                                                    <option value="Udalguri">Udalguri</option>
-                                                    <option value="West Karbi Anglong">West Karbi Anglong</option>
+                                                    <option value="BAJALI">BAJALI</option>
+                                                    <option value="BAKSA">BAKSA</option>
+                                                    <option value="BARPETA">BARPETA</option>
+                                                    <option value="BISWANATH">BISWANATH</option>
+                                                    <option value="BONGAIGAON">BONGAIGAON</option>
+                                                    <option value="CACHAR">CACHAR</option>
+                                                    <option value="CHARAIDEO">CHARAIDEO</option>
+                                                    <option value="CHIRANG">CHIRANG</option>
+                                                    <option value="DARRANG">DARRANG</option>
+                                                    <option value="DHEMAJI">DHEMAJI</option>
+                                                    <option value="DHUBRI">DHUBRI</option>
+                                                    <option value="DIBRUGARH">DIBRUGARH</option>
+                                                    <option value="DIMA HASAO">DIMA HASAO</option>
+                                                    <option value="GOALPARA">GOALPARA</option>
+                                                    <option value="GOLAGHAT">GOLAGHAT</option>
+                                                    <option value="HAILAKANDI">HAILAKANDI</option>
+                                                    <option value="HOJAI">HOJAI</option>
+                                                    <option value="JORHAT">JORHAT</option>
+                                                    <option value="KAMRUP">KAMRUP</option>
+                                                    <option value="KAMRUP METROPOLITAN">KAMRUP METROPOLITAN</option>
+                                                    <option value="KARBI ANGLONG">KARBI ANGLONG</option>
+                                                    <option value="KARIMGANJ">KARIMGANJ</option>
+                                                    <option value="KOKRAJHAR">KOKRAJHAR</option>
+                                                    <option value="LAKHIMPUR">LAKHIMPUR</option>
+                                                    <option value="MAJULI">MAJULI</option>
+                                                    <option value="MORIGAON">MORIGAON</option>
+                                                    <option value="NAGAON">NAGAON</option>
+                                                    <option value="NALBARI">NALBARI</option>
+                                                    <option value="SIVASAGAR">SIVASAGAR</option>
+                                                    <option value="SONITPUR">SONITPUR</option>
+                                                    <option value="SOUTH SALMARA-MANCACHAR">SOUTH SALMARA-MANCACHAR</option>
+                                                    <option value="TAMULPUR">TAMULPUR</option>
+                                                    <option value="TINSUKIA">TINSUKIA</option>
+                                                    <option value="UDALGURI">UDALGURI</option>
+                                                    <option value="WEST KARBI ANGLONG">WEST KARBI ANGLONG</option>
                                                 </select>
 
                                                 {presentDistrictError && (
@@ -2271,8 +2496,265 @@ function Application() {
                             </div>
 
                         </section>
-
+                        {/* ==================== MARTYR'S FAMILY INFORMATION ==================== */}
                         <br />
+                        <section className="reg-panel">
+
+                            <div className="reg-panel__head">
+                                <h3>Martyr's Family Information</h3>
+                            </div>
+
+                            <div className="reg-panel__body">
+
+                                <p className="reg-tag">
+                                    Assam Public Service (Preferential Appointment) Rules, 1999
+                                </p>
+
+                                <div
+                                    className="reg-field"
+                                    role="radiogroup"
+                                    aria-required="true"
+                                    aria-label="Are you a family member of martyr?"
+                                >
+                                    <label>
+                                        Are you a family member of martyr?
+                                        <span className="reg-req">*</span>
+                                    </label>
+
+                                    <div className="reg-choices">
+                                        <label className="reg-choice">
+                                            <input
+                                                type="radio"
+                                                name="martyr_family"
+                                                value="YES"
+                                                checked={martyrFamily === 'YES'}
+                                                onChange={(e) => {
+                                                    setMartyrFamily(e.target.value);
+                                                    setMartyrFamilyError('');
+                                                }}
+                                            />
+                                            <span>YES</span>
+                                        </label>
+
+                                        <label className="reg-choice">
+                                            <input
+                                                type="radio"
+                                                name="martyr_family"
+                                                value="NO"
+                                                checked={martyrFamily === 'NO'}
+                                                onChange={(e) => {
+                                                    setMartyrFamily(e.target.value);
+                                                    setMartyrFamilyError('');
+                                                    setMartyrFamilyFile(null);
+                                                    setMartyrFamilyFileError('');
+                                                }}
+                                            />
+                                            <span>NO</span>
+                                        </label>
+                                    </div>
+
+                                    {martyrFamilyError && (
+                                        <small className="reg-error-msg">{martyrFamilyError}</small>
+                                    )}
+                                </div>
+                                {martyrFamily === 'YES' && (
+                                    <div className="reg-field">
+
+                                        <label>
+                                            Upload Supporting Document (PDF)
+                                            <span className="reg-req">*</span>
+                                        </label>
+
+                                        <input
+                                            type="file"
+                                            accept=".pdf,application/pdf"
+                                            onChange={(e) => {
+                                                const file = e.target.files[0];
+
+                                                if (file && file.type !== 'application/pdf') {
+                                                    setMartyrFamilyFile(null);
+                                                    setMartyrFamilyFileError('Only PDF files are allowed.');
+                                                    e.target.value = '';
+                                                    return;
+                                                }
+
+                                                setMartyrFamilyFile(file || null);
+                                                setMartyrFamilyFileError('');
+                                            }}
+                                        />
+
+                                        {martyrFamilyFileError && (
+                                            <small className="reg-error-msg">
+                                                {martyrFamilyFileError}
+                                            </small>
+                                        )}
+
+                                    </div>
+                                )}
+                            </div>
+
+                        </section>
+                        <br />
+                        <section className="reg-panel">
+
+                            <div className="reg-panel__head">
+                                <h3>Additional Applicant Information</h3>
+                            </div>
+
+                            <div className="reg-panel__body">
+
+                                <div className="reg-grid">
+
+
+
+                                    {/* Divyang */}
+
+                                    {/* Divyang */}
+                                    <div className="reg-field">
+                                        <label>
+                                            Are You Divyang (Persons with Disability)?
+                                            <span className="reg-req">*</span>
+                                        </label>
+
+                                        <select
+                                            className={`reg-input ${divyangError ? 'reg-input--error' : ''}`}
+                                            name="divyang"
+                                            value={divyang}
+                                            onChange={(e) => {
+                                                setDivyang(e.target.value);
+                                                setDivyangError('');
+
+                                                if (e.target.value !== "YES") {
+                                                    setPercentageOfDisability('');
+                                                    setDivyangType('');
+                                                    setPercentageError('');
+                                                    setDivyangTypeError('');
+                                                }
+                                            }}
+                                        >
+                                            <option value="">Select</option>
+                                            <option value="YES">YES</option>
+                                            <option value="NO">NO</option>
+                                        </select>
+
+                                        {divyangError && (
+                                            <small className="reg-error-msg">{divyangError}</small>
+                                        )}
+                                    </div>
+
+                                    {/* Divyang Additional Information */}
+                                    {divyang === "YES" && (
+                                        <div className="reg-sub-panel">
+
+                                            <div className="reg-sub-panel__head">
+                                                <h4>Disability Information</h4>
+                                            </div>
+
+                                            <div className="reg-sub-panel__body">
+                                                <div className="reg-grid">
+
+                                                    {/* Percentage of Disability */}
+                                                    <div className="reg-field">
+                                                        <label>
+                                                            Percentage of Disability
+                                                            <span className="reg-req">*</span>
+                                                        </label>
+
+                                                        <input
+                                                            type="number"
+                                                            className={`reg-input ${percentageError ? 'reg-input--error' : ''}`}
+                                                            name="percentageOfDisability"
+                                                            placeholder="Enter percentage"
+                                                            min="1"
+                                                            max="100"
+                                                            value={percentageOfDisability}
+                                                            onChange={(e) => {
+                                                                setPercentageOfDisability(e.target.value);
+                                                                setPercentageError('');
+                                                            }}
+                                                        />
+
+                                                        {percentageError && (
+                                                            <small className="reg-error-msg">{percentageError}</small>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Divyang Type */}
+                                                    <div className="reg-field reg-divyang-type">
+                                                        <label>
+                                                            Divyang Type (Persons with Disability)
+                                                            <span className="reg-req">*</span>
+                                                        </label>
+
+                                                        <select
+                                                            className={`reg-input reg-divyang-select ${divyangTypeError ? 'reg-input--error' : ''}`}
+                                                            name="divyangType"
+                                                            value={divyangType}
+                                                            onChange={(e) => {
+                                                                setDivyangType(e.target.value);
+                                                                setDivyangTypeError('');
+                                                            }}
+                                                        >
+                                                            <option value="">Select Divyang Type</option>
+                                                            <option value="BLINDNESS AND LOW VISION">(A) BLINDNESS AND LOW VISION</option>
+                                                            <option value="DEAF AND HARD OF HEARING">(B) DEAF AND HARD OF HEARING</option>
+                                                            <option value="LOCOMOTORS DISABILITY INCLUDING CEREBRAL PALSY, LEPROSY CURED, DWARFISM, ACID ATTACK VICTIMS AND MUSCULAR DYSTROPHY">(C) LOCOMOTORS DISABILITY INCLUDING CEREBRAL PALSY, LEPROSY CURED, DWARFISM, ACID ATTACK VICTIMS AND MUSCULAR DYSTROPHY</option>
+                                                            <option value="AUTISM, INTELLECTUAL DISABILITY, SPECIFIC LEARNING DISABILITY AND MENTAL ILLNESS">(D) AUTISM, INTELLECTUAL DISABILITY, SPECIFIC LEARNING DISABILITY AND MENTAL ILLNESS</option>
+                                                            <option value="MULTIPLE DISABILITIES FROM AMONGST PERSONS UNDER CLAUSES (A) TO (D) INCLUDING DEAF-BLINDNESS OR ANY OTHER COMBINATION">(E) MULTIPLE DISABILITIES FROM AMONGST PERSONS UNDER CLAUSES (A) TO (D) INCLUDING DEAF-BLINDNESS OR ANY OTHER COMBINATION</option>
+                                                        </select>
+
+                                                        {divyangTypeError && (
+                                                            <small className="reg-error-msg">{divyangTypeError}</small>
+                                                        )}
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    )}
+
+                                    {/* Ex-Serviceman */}
+                                    <div className="reg-field">
+                                        <label>
+                                            Ex-Serviceman
+                                            <span className="reg-req">*</span>
+                                        </label>
+
+                                        <select
+                                            className={`reg-input ${exServicemanError ? 'reg-input--error' : ''}`}
+                                            name="exServiceman"
+                                            value={exServiceman}
+                                            onChange={(e) => {
+                                                setExServiceman(e.target.value);
+                                                setExServicemanError('');
+                                            }}
+                                        >
+                                            <option value="">Select</option>
+                                            <option value="Yes">Yes</option>
+                                            <option value="No">No</option>
+                                        </select>
+
+                                        {exServicemanError && (
+                                            <small className="reg-error-msg">{exServicemanError}</small>
+                                        )}
+                                    </div>
+
+
+
+
+                                </div>
+
+
+
+
+
+                            </div>
+
+
+                        </section>
+                        <br />
+
                         {/* ==================== CONTACT INFORMATION ==================== */}
 
                         <section className="reg-panel">
