@@ -27,6 +27,8 @@ function Application() {
     const [nationalityError, setNationalityError] = useState('');
     const [religion, setReligion] = useState('');
     const [religionError, setReligionError] = useState('');
+	const [otherReligion, setOtherReligion] = useState('');
+	const [otherReligionError, setOtherReligionError] = useState('');
     const [employmentExchangeNumber, setEmploymentExchangeNumber] = useState('');
     const [employmentExchangeError, setEmploymentExchangeError] = useState('');
     const [divyang, setDivyang] = useState('');
@@ -37,6 +39,10 @@ function Application() {
     const [divyangTypeError, setDivyangTypeError] = useState('');
     const [exServiceman, setExServiceman] = useState('');
     const [exServicemanError, setExServicemanError] = useState('');
+	const [exServicemanIdCardNo, setExServicemanIdCardNo] = useState('');
+	const [exServicemanIssuingDistrict, setExServicemanIssuingDistrict] = useState('');
+	const [exServicemanIdCardNoError, setExServicemanIdCardNoError] = useState('');
+	const [exServicemanIssuingDistrictError, setExServicemanIssuingDistrictError] = useState('');
     //Martyr's Family Information
     const [martyrFamily, setMartyrFamily] = useState('');
     const [martyrFamilyError, setMartyrFamilyError] = useState('');
@@ -204,6 +210,7 @@ function Application() {
                 setOtherCaste(data.obcmobcsubcategory_othercaste || '');
                 setNationality(data.nationality || '');
                 setReligion(data.religion || '');
+				setOtherReligion(data.otherReligion || '');
 
                 setPermanentAddress1(data.permanentAddress1 || '');
                 setPermanentAddress2(data.permanentAddress2 || '');
@@ -230,7 +237,10 @@ function Application() {
                 setPercentageOfDisability(data.divyang_percentage || '');
                 setDivyangType(data.divyang_type || '');
                 setEmploymentExchangeNumber(data.employmentExchangeNumber || '');
-
+				setExServiceman(data.exServiceman || '');
+				setExServicemanIdCardNo(data.exServicemanIdCardNo || '');
+				setExServicemanIssuingDistrict(data.exServicemanIssuingDistrict || '');
+			
                 console.log("Webmaster information loaded successfully:", data);
 
             } else {
@@ -298,6 +308,13 @@ function Application() {
                 setReligionError('Please select Religion.');
                 isValid = false;
             }
+			
+
+			if (religion === "OTHERS" && !otherReligion.trim()) {
+			    setOtherReligionError("Please specify other religion");
+			    isValid = false;
+			}
+
 
             if (!employmentExchangeNumber.trim()) {
                 setEmploymentExchangeError('Please enter Employment Exchange Registration Number.');
@@ -331,6 +348,25 @@ function Application() {
                 setExServicemanError('Please select Ex-Serviceman status.');
                 isValid = false;
             }
+			
+			if (!exServiceman) {
+			    setExServicemanError("Please select Ex-Serviceman");
+			    isValid = false;
+			}
+
+			if (exServiceman === "YES") {
+
+			    if (!exServicemanIdCardNo.trim()) {
+			        setExServicemanIdCardNoError("Please enter Ex-Serviceman ID Card Number");
+			        isValid = false;
+			    }
+
+			    if (!exServicemanIssuingDistrict.trim()) {
+			        setExServicemanIssuingDistrictError("Please enter ID Card issuing District");
+			        isValid = false;
+			    }
+			}
+			
             if (!martyrFamily) {
                 setMartyrFamilyError('Please select YES or NO.');
                 isValid = false;
@@ -453,11 +489,20 @@ function Application() {
                     : "",
                 nationality: nationality,
                 religion: religion,
+				otherReligion: religion === "OTHERS"
+				    ? otherReligion
+				    : "",
                 employmentExchangeNumber: employmentExchangeNumber,
                 divyang: divyang,
                 percentageOfDisability: divyang === "YES" ? percentageOfDisability : "",
                 divyangType: divyang === "YES" ? divyangType : "",
-                exServiceman: exServiceman,
+				exServiceman: exServiceman,
+				exServicemanIdCardNo: exServiceman === "YES"
+				    ? exServicemanIdCardNo
+				    : "",
+				exServicemanIssuingDistrict: exServiceman === "YES"
+				    ? exServicemanIssuingDistrict
+				    : "",
                 martyrFamily: martyrFamily,
 
                 isPresentAddressDifferent: isPresentAddressDifferent,
@@ -1633,6 +1678,120 @@ function Application() {
 				}
 
 
+				.other-religion-panel {
+				    width: 100%;
+				    max-width: 100%;
+				    grid-column: 1 / -1;
+				    box-sizing: border-box;
+
+				    margin-top: 12px;
+				    margin-bottom: 15px;
+
+				    border: 1px solid #c9e2f1;
+				    border-radius: 5px;
+				    overflow: hidden;
+				    background: #f4faff;
+				}
+
+				.other-religion-header {
+				    background: #e1f1fa;
+				    color: #39718e;
+				    padding: 9px 12px;
+				    font-size: 13px;
+				    font-weight: 500;
+				    border-bottom: 1px solid #c9e2f1;
+				}
+
+				.other-religion-body {
+				    padding: 12px;
+				    display: grid;
+				    grid-template-columns: repeat(3, 1fr);
+				    gap: 15px;
+				}
+
+				.other-religion-body .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+				
+				.caste-sub-panel {
+				    width: 100%;
+				    max-width: 100%;
+				    box-sizing: border-box;
+				    grid-column: 1 / -1;
+				    margin-top: 12px;
+				    margin-bottom: 15px;
+				}
+
+				.caste-sub-body {
+				    display: grid;
+				    grid-template-columns: repeat(2, minmax(0, 1fr));
+				    gap: 15px;
+				    padding: 12px;
+				}
+
+				.caste-sub-body .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+
+				@media (max-width: 768px) {
+				    .caste-sub-body {
+				        grid-template-columns: 1fr;
+				    }
+				}
+
+				/* Ex-Serviceman Information Panel */
+				.caste-sub-panel {
+				    width: 100%;
+				    margin-top: 12px;
+				    margin-bottom: 15px;
+				    border: 1px solid #c9e2f1;
+				    border-radius: 5px;
+				    overflow: hidden;
+				    background: #f4faff;
+				    box-sizing: border-box;
+				}
+
+				/* Panel Header */
+				.caste-sub-header {
+				    background: #e1f1fa;
+				    color: #39718e;
+				    padding: 9px 12px;
+				    font-size: 13px;
+				    font-weight: 500;
+				    border-bottom: 1px solid #c9e2f1;
+				}
+
+				/* Panel Body */
+				.caste-sub-body {
+				    padding: 12px;
+				    display: grid;
+				    grid-template-columns: repeat(2, minmax(0, 1fr));
+				    gap: 15px;
+				}
+
+				.caste-sub-body .reg-field {
+				    width: 100%;
+				    min-width: 0;
+				}
+
+				.caste-sub-body .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+
+				/* Mobile Responsive */
+				@media (max-width: 768px) {
+				    .caste-sub-body {
+				        grid-template-columns: 1fr;
+				    }
+				}
+
+
+
+
+
             `}</style>
 
             <div className="application-container">
@@ -1998,33 +2157,77 @@ function Application() {
                                         )}
                                     </div>
 
-                                    <div className="reg-field">
-                                        <label>
-                                            Religion <span className="reg-req">*</span>
-                                        </label>
 
-                                        <select
-                                            className={`reg-input ${religionError ? 'reg-input--error' : ''}`}
-                                            name="religion"
-                                            value={religion}
-                                            onChange={(e) => {
-                                                setReligion(e.target.value);
-                                                setReligionError('');
-                                            }}
-                                        >
-                                            <option value="">Select Religion</option>
-                                            <option value="HINDU">HINDU</option>
-                                            <option value="MUSLIM">MUSLIM</option>
-                                            <option value="SIKH">SIKH</option>
-                                            <option value="CHRISTIAN">CHRISTIAN</option>
-                                            <option value="JAIN">JAIN</option>
-                                            <option value="OTHERS">OTHERS</option>
-                                        </select>
+									{/* Religion */}
+									   <div className="reg-field">
+									       <label>
+									           Religion <span className="reg-req">*</span>
+									       </label>
 
-                                        {religionError && (
-                                            <small className="reg-error-msg">{religionError}</small>
-                                        )}
-                                    </div>
+									       <select
+									           className={`reg-input ${religionError ? 'reg-input--error' : ''}`}
+									           name="religion"
+									           value={religion}
+									           onChange={(e) => {
+									               setReligion(e.target.value);
+									               setReligionError('');
+									               if (e.target.value !== "OTHERS") {
+									                   setOtherReligion('');
+									                   setOtherReligionError('');
+									               }
+									           }}
+									       >
+									           <option value="">Select Religion</option>
+									           <option value="HINDU">HINDU</option>
+									           <option value="MUSLIM">MUSLIM</option>
+									           <option value="SIKH">SIKH</option>
+									           <option value="CHRISTIAN">CHRISTIAN</option>
+									           <option value="JAIN">JAIN</option>
+									           <option value="OTHERS">OTHERS</option>
+									       </select>
+
+									       {religionError && (
+									           <small className="reg-error-msg">{religionError}</small>
+									       )}
+									   </div>
+									   
+									   {religion === "OTHERS" && (
+									       <div className="other-religion-panel">
+
+									           <div className="other-religion-header">
+									               Other Religion Information
+									           </div>
+
+									           <div className="other-religion-body">
+									               <div className="reg-field">
+									                   <label>
+									                       Other Religion <span className="reg-req">*</span>
+									                   </label>
+
+									                   <input
+									                       type="text"
+									                       className={`reg-input ${otherReligionError ? 'reg-input--error' : ''}`}
+									                       name="otherReligion"
+									                       placeholder="Enter Other Religion"
+									                       autoComplete="off"
+									                       value={otherReligion}
+									                       onChange={(e) => {
+									                           setOtherReligion(e.target.value);
+									                           setOtherReligionError('');
+									                       }}
+									                   />
+
+									                   {otherReligionError && (
+									                       <small className="reg-error-msg">
+									                           {otherReligionError}
+									                       </small>
+									                   )}
+									               </div>
+									           </div>
+
+									       </div>
+									   )}
+
 
 
 
@@ -2725,20 +2928,104 @@ function Application() {
                                             className={`reg-input ${exServicemanError ? 'reg-input--error' : ''}`}
                                             name="exServiceman"
                                             value={exServiceman}
-                                            onChange={(e) => {
-                                                setExServiceman(e.target.value);
-                                                setExServicemanError('');
-                                            }}
+											onChange={(e) => {
+											    setExServiceman(e.target.value);
+											    setExServicemanError('');
+
+											    if (e.target.value !== "YES") {
+											        setExServicemanIdCardNo('');
+											        setExServicemanIssuingDistrict('');
+											        setExServicemanIdCardNoError('');
+											        setExServicemanIssuingDistrictError('');
+											    }
+											}}
                                         >
                                             <option value="">Select</option>
-                                            <option value="Yes">Yes</option>
-                                            <option value="No">No</option>
+                                            <option value="YES">YES</option>
+                                            <option value="NO">NO</option>
                                         </select>
 
                                         {exServicemanError && (
                                             <small className="reg-error-msg">{exServicemanError}</small>
                                         )}
                                     </div>
+									
+									{/* Existing row containing Ex-Serviceman and other fields */}
+									<div className="reg-row">
+
+									    <div className="reg-field">
+									        {/* Your existing Ex-Serviceman dropdown */}
+									    </div>
+
+									    {/* Other existing fields in this row */}
+
+									</div>
+
+									{/* Full-width panel below the row */}
+
+									{exServiceman === "YES" && (
+									    <div className="caste-sub-panel has-other-caste">
+
+									        <div className="caste-sub-header">
+									            Ex-Serviceman Information
+									        </div>
+
+									        <div className="caste-sub-body">
+
+									            <div className="reg-field">
+									                <label>
+									                    Ex-Serviceman ID Card No. issued by Zila Sainik Board
+									                    <span className="reg-req">*</span>
+									                </label>
+
+									                <input
+									                    type="text"
+									                    className={`reg-input ${exServicemanIdCardNoError ? 'reg-input--error' : ''}`}
+									                    name="exServicemanIdCardNo"
+									                    placeholder="Enter Ex-Serviceman ID Card No."
+									                    value={exServicemanIdCardNo}
+									                    onChange={(e) => {
+									                        setExServicemanIdCardNo(e.target.value);
+									                        setExServicemanIdCardNoError('');
+									                    }}
+									                />
+
+									                {exServicemanIdCardNoError && (
+									                    <small className="reg-error-msg">
+									                        {exServicemanIdCardNoError}
+									                    </small>
+									                )}
+									            </div>
+
+									            <div className="reg-field">
+									                <label>
+									                    Ex-Serviceman ID Card issuing District
+									                    <span className="reg-req">*</span>
+									                </label>
+
+									                <input
+									                    type="text"
+									                    className={`reg-input ${exServicemanIssuingDistrictError ? 'reg-input--error' : ''}`}
+									                    name="exServicemanIssuingDistrict"
+									                    placeholder="Enter District"
+									                    value={exServicemanIssuingDistrict}
+									                    onChange={(e) => {
+									                        setExServicemanIssuingDistrict(e.target.value);
+									                        setExServicemanIssuingDistrictError('');
+									                    }}
+									                />
+
+									                {exServicemanIssuingDistrictError && (
+									                    <small className="reg-error-msg">
+									                        {exServicemanIssuingDistrictError}
+									                    </small>
+									                )}
+									            </div>
+
+									        </div>
+									    </div>
+									)}
+
 
 
 
