@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import API_BASE_URL from '../../../../apiConfig';
+import { FaFilePdf } from "react-icons/fa";
 
 function Application() {
     const [currentStep, setCurrentStep] = useState(1);
@@ -27,8 +28,8 @@ function Application() {
     const [nationalityError, setNationalityError] = useState('');
     const [religion, setReligion] = useState('');
     const [religionError, setReligionError] = useState('');
-	const [otherReligion, setOtherReligion] = useState('');
-	const [otherReligionError, setOtherReligionError] = useState('');
+    const [otherReligion, setOtherReligion] = useState('');
+    const [otherReligionError, setOtherReligionError] = useState('');
     const [employmentExchangeNumber, setEmploymentExchangeNumber] = useState('');
     const [employmentExchangeError, setEmploymentExchangeError] = useState('');
     const [divyang, setDivyang] = useState('');
@@ -39,15 +40,16 @@ function Application() {
     const [divyangTypeError, setDivyangTypeError] = useState('');
     const [exServiceman, setExServiceman] = useState('');
     const [exServicemanError, setExServicemanError] = useState('');
-	const [exServicemanIdCardNo, setExServicemanIdCardNo] = useState('');
-	const [exServicemanIssuingDistrict, setExServicemanIssuingDistrict] = useState('');
-	const [exServicemanIdCardNoError, setExServicemanIdCardNoError] = useState('');
-	const [exServicemanIssuingDistrictError, setExServicemanIssuingDistrictError] = useState('');
+    const [exServicemanIdCardNo, setExServicemanIdCardNo] = useState('');
+    const [exServicemanIssuingDistrict, setExServicemanIssuingDistrict] = useState('');
+    const [exServicemanIdCardNoError, setExServicemanIdCardNoError] = useState('');
+    const [exServicemanIssuingDistrictError, setExServicemanIssuingDistrictError] = useState('');
     //Martyr's Family Information
     const [martyrFamily, setMartyrFamily] = useState('');
     const [martyrFamilyError, setMartyrFamilyError] = useState('');
     const [martyrFamilyFile, setMartyrFamilyFile] = useState(null);
     const [martyrFamilyFileError, setMartyrFamilyFileError] = useState('');
+    const [martyrFamilyPdf, setMartyrFamilyPdf] = useState('');
     //address info
     const [permanentAddress1, setPermanentAddress1] = useState('');
     const [permanentAddress1Error, setPermanentAddress1Error] = useState('');
@@ -210,7 +212,7 @@ function Application() {
                 setOtherCaste(data.obcmobcsubcategory_othercaste || '');
                 setNationality(data.nationality || '');
                 setReligion(data.religion || '');
-				setOtherReligion(data.otherReligion || '');
+                setOtherReligion(data.otherReligion || '');
 
                 setPermanentAddress1(data.permanentAddress1 || '');
                 setPermanentAddress2(data.permanentAddress2 || '');
@@ -232,15 +234,16 @@ function Application() {
                 setEmail(data.email || '');
 
                 setMartyrFamily(data.martyrFamily || '');
+                setMartyrFamilyPdf(data.martyrFamilyPdf || '');
 
                 setDivyang(data.divyang || '');
                 setPercentageOfDisability(data.divyang_percentage || '');
                 setDivyangType(data.divyang_type || '');
                 setEmploymentExchangeNumber(data.employmentExchangeNumber || '');
-				setExServiceman(data.exServiceman || '');
-				setExServicemanIdCardNo(data.exServicemanIdCardNo || '');
-				setExServicemanIssuingDistrict(data.exServicemanIssuingDistrict || '');
-			
+                setExServiceman(data.exServiceman || '');
+                setExServicemanIdCardNo(data.exServicemanIdCardNo || '');
+                setExServicemanIssuingDistrict(data.exServicemanIssuingDistrict || '');
+
                 console.log("Webmaster information loaded successfully:", data);
 
             } else {
@@ -251,6 +254,31 @@ function Application() {
             console.error("Error fetching webmaster information:", error);
         }
     };
+
+    const handleViewMartyrPdf = () => {
+        if (!martyrFamilyPdf) {
+            return;
+        }
+
+        const base64 = martyrFamilyPdf.split(',')[1];
+        const byteCharacters = atob(base64);
+        const byteNumbers = new Array(byteCharacters.length);
+
+        for (let i = 0;i < byteCharacters.length;i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+
+        const byteArray = new Uint8Array(byteNumbers);
+
+        const blob = new Blob([byteArray], {
+            type: 'application/pdf'
+        });
+
+        const pdfUrl = URL.createObjectURL(blob);
+
+        window.open(pdfUrl, '_blank');
+    };
+
     const handleNext = async () => {
 
         if (currentStep === 1) {
@@ -308,12 +336,12 @@ function Application() {
                 setReligionError('Please select Religion.');
                 isValid = false;
             }
-			
 
-			if (religion === "OTHERS" && !otherReligion.trim()) {
-			    setOtherReligionError("Please specify other religion");
-			    isValid = false;
-			}
+
+            if (religion === "OTHERS" && !otherReligion.trim()) {
+                setOtherReligionError("Please specify other religion");
+                isValid = false;
+            }
 
 
             if (!employmentExchangeNumber.trim()) {
@@ -348,30 +376,30 @@ function Application() {
                 setExServicemanError('Please select Ex-Serviceman status.');
                 isValid = false;
             }
-			
-			if (!exServiceman) {
-			    setExServicemanError("Please select Ex-Serviceman");
-			    isValid = false;
-			}
 
-			if (exServiceman === "YES") {
+            if (!exServiceman) {
+                setExServicemanError("Please select Ex-Serviceman");
+                isValid = false;
+            }
 
-			    if (!exServicemanIdCardNo.trim()) {
-			        setExServicemanIdCardNoError("Please enter Ex-Serviceman ID Card Number");
-			        isValid = false;
-			    }
+            if (exServiceman === "YES") {
 
-			    if (!exServicemanIssuingDistrict.trim()) {
-			        setExServicemanIssuingDistrictError("Please enter ID Card issuing District");
-			        isValid = false;
-			    }
-			}
-			
+                if (!exServicemanIdCardNo.trim()) {
+                    setExServicemanIdCardNoError("Please enter Ex-Serviceman ID Card Number");
+                    isValid = false;
+                }
+
+                if (!exServicemanIssuingDistrict.trim()) {
+                    setExServicemanIssuingDistrictError("Please enter ID Card issuing District");
+                    isValid = false;
+                }
+            }
+
             if (!martyrFamily) {
                 setMartyrFamilyError('Please select YES or NO.');
                 isValid = false;
             }
-            if (martyrFamily === 'YES' && !martyrFamilyFile) {
+            if (martyrFamily === 'YES' && !martyrFamilyFile && !martyrFamilyPdf) {
                 setMartyrFamilyFileError('Please upload the supporting PDF document.');
                 return;
             }
@@ -489,20 +517,20 @@ function Application() {
                     : "",
                 nationality: nationality,
                 religion: religion,
-				otherReligion: religion === "OTHERS"
-				    ? otherReligion
-				    : "",
+                otherReligion: religion === "OTHERS"
+                    ? otherReligion
+                    : "",
                 employmentExchangeNumber: employmentExchangeNumber,
                 divyang: divyang,
                 percentageOfDisability: divyang === "YES" ? percentageOfDisability : "",
                 divyangType: divyang === "YES" ? divyangType : "",
-				exServiceman: exServiceman,
-				exServicemanIdCardNo: exServiceman === "YES"
-				    ? exServicemanIdCardNo
-				    : "",
-				exServicemanIssuingDistrict: exServiceman === "YES"
-				    ? exServicemanIssuingDistrict
-				    : "",
+                exServiceman: exServiceman,
+                exServicemanIdCardNo: exServiceman === "YES"
+                    ? exServicemanIdCardNo
+                    : "",
+                exServicemanIssuingDistrict: exServiceman === "YES"
+                    ? exServicemanIssuingDistrict
+                    : "",
                 martyrFamily: martyrFamily,
 
                 isPresentAddressDifferent: isPresentAddressDifferent,
@@ -578,6 +606,10 @@ function Application() {
         }
 
         if (currentStep < 3) {
+			
+			if (currentStep === 2) {
+			      await fetchPhotoSignature();
+			  }
             setCurrentStep(currentStep + 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -585,6 +617,14 @@ function Application() {
 
     const handleBack = () => {
         if (currentStep > 1) {
+            if (currentStep === 2) {
+                fetchWebmasterInfo();
+            }
+
+            if (currentStep === 3) {
+                fetchPhotoSignature();
+            }
+
             setCurrentStep(currentStep - 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -648,6 +688,327 @@ function Application() {
         };
 
     }, [currentStep]);
+
+
+
+    const [photoFile, setPhotoFile] = useState(null);
+    const [signatureFile, setSignatureFile] = useState(null);
+
+    const [photoPreview, setPhotoPreview] = useState('');
+    const [signaturePreview, setSignaturePreview] = useState('');
+
+    const [photoError, setPhotoError] = useState('');
+    const [signatureError, setSignatureError] = useState('');
+
+    const [photoVerifying, setPhotoVerifying] = useState(false);
+    const [photoVerifyMessage, setPhotoVerifyMessage] = useState('');
+    const [photoVerified, setPhotoVerified] = useState(false);
+
+    const [photoSignatureUploading, setPhotoSignatureUploading] = useState(false);
+    const [photoSignatureMessage, setPhotoSignatureMessage] = useState('');
+    const [photoSignatureSuccess, setPhotoSignatureSuccess] = useState(false);
+
+    const [photoBase64, setPhotoBase64] = useState('');
+    const [signatureBase64, setSignatureBase64] = useState('');
+    const [photoSignatureLoading, setPhotoSignatureLoading] = useState(false);
+
+    const handleDocumentUpload = (file, type) => {
+
+        const isPhoto = type === 'photo';
+
+        const setFile = isPhoto ? setPhotoFile : setSignatureFile;
+        const setPreview = isPhoto ? setPhotoPreview : setSignaturePreview;
+        const setError = isPhoto ? setPhotoError : setSignatureError;
+
+        if (!file) return;
+
+        // Allow only JPG, JPEG and PNG
+        const allowedTypes = ['image/jpeg', 'image/png'];
+
+        if (!allowedTypes.includes(file.type)) {
+            setError('Please upload an image in JPG, JPEG or PNG format.');
+            return;
+        }
+
+        // Maximum file size: 100 KB
+        const maxSize = 100 * 1024;
+
+        if (file.size > maxSize) {
+            setError('File size must not exceed 100 KB.');
+            return;
+        }
+
+        const previewUrl = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.onload = () => {
+
+            setFile(file);
+            setPreview(previewUrl);
+            setError('');
+
+            if (isPhoto) {
+                setPhotoVerified(false);
+                setPhotoVerifyMessage('');
+            }
+
+        };
+
+        image.onerror = () => {
+
+            URL.revokeObjectURL(previewUrl);
+            setError('Unable to read this image. Please select another file.');
+
+        };
+
+        image.src = previewUrl;
+    };
+
+
+	const removeDocument = (type) => {
+
+	    if (type === 'photo') {
+
+	        if (photoPreview) {
+	            URL.revokeObjectURL(photoPreview);
+	        }
+
+	        setPhotoFile(null);
+	        setPhotoBase64('');
+	        setPhotoPreview('');
+	        setPhotoError('');
+	        setPhotoVerified(false);
+	        setPhotoVerifyMessage('');
+
+	    } else {
+
+	        if (signaturePreview) {
+	            URL.revokeObjectURL(signaturePreview);
+	        }
+
+	        setSignatureFile(null);
+	        setSignatureBase64('');
+	        setSignaturePreview('');
+	        setSignatureError('');
+	    }
+	};
+
+    const handleVerifyPhoto = async () => {
+
+        if (!photoFile) {
+            setPhotoVerifyMessage('Please upload your photograph first.');
+            return;
+        }
+
+        try {
+
+            setPhotoVerifying(true);
+            setPhotoVerifyMessage('');
+            setPhotoVerified(false);
+
+            const formData = new FormData();
+            formData.append('photo', photoFile);
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/AI/verifyPhoto`,
+                {
+                    method: 'POST',
+                    body: formData
+                }
+            );
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                setPhotoVerified(false);
+                setPhotoVerifyMessage(result);
+                return;
+            }
+
+            if (result.trim() === 'Photo validation successfully completed.') {
+                setPhotoVerified(true);
+                setPhotoVerifyMessage(result.trim());
+            } else {
+                setPhotoVerified(false);
+                setPhotoVerifyMessage(result.trim());
+            }
+            if (result.trim() === 'Photo validation successfully completed.') {
+                setPhotoVerified(true);
+            } else {
+                setPhotoVerified(false);
+            }
+
+            if (!response.ok) {
+                throw new Error(result || 'Photo verification failed.');
+            }
+
+            setPhotoVerifyMessage(result);
+
+            // Set true only after checking the actual AI response.
+            // Update this condition according to checkImage() response.
+
+        } catch (error) {
+
+            setPhotoVerifyMessage(error.message || 'Unable to verify photograph.');
+
+        } finally {
+
+            setPhotoVerifying(false);
+
+        }
+    };
+
+    const handleUploadPhotoSignature = async () => {
+
+        if ((!photoFile && !photoBase64) || (!signatureFile && !signatureBase64)) {
+            setPhotoSignatureMessage('Please upload both photograph and signature.');
+            setPhotoSignatureSuccess(false);
+            return;
+        }
+
+        if (photoFile && !photoVerified) {
+            setPhotoSignatureMessage('Please verify your photograph first.');
+            setPhotoSignatureSuccess(false);
+            return;
+        }
+
+        if (photoError || signatureError) {
+            setPhotoSignatureMessage('Please correct the image upload errors.');
+            setPhotoSignatureSuccess(false);
+            return;
+        }
+
+        if (!photoFile && !signatureFile && photoBase64 && signatureBase64) {
+            setPhotoSignatureMessage('Photograph and signature are already uploaded.');
+            setPhotoSignatureSuccess(true);
+            return;
+        }
+
+        try {
+            setPhotoSignatureUploading(true);
+            setPhotoSignatureMessage('');
+            setPhotoSignatureSuccess(false);
+
+            const formData = new FormData();
+
+            // Photo: New file or existing Base64
+            if (photoFile) {
+                formData.append('photo', photoFile);
+            } else {
+                const photoBlob = await fetch(
+                    `data:image/jpeg;base64,${photoBase64}`
+                ).then(res => res.blob());
+
+                formData.append(
+                    'photo',
+                    new File([photoBlob], 'photo.jpg', { type: 'image/jpeg' })
+                );
+            }
+
+            // Signature: New file or existing Base64
+            if (signatureFile) {
+                formData.append('signature', signatureFile);
+            } else {
+                const signatureBlob = await fetch(
+                    `data:image/jpeg;base64,${signatureBase64}`
+                ).then(res => res.blob());
+
+                formData.append(
+                    'signature',
+                    new File([signatureBlob], 'signature.jpg', { type: 'image/jpeg' })
+                );
+            }
+
+            const token = sessionStorage.getItem('token');
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/Document/upload-photo-signature`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Upload failed.');
+            }
+
+            setPhotoSignatureSuccess(true);
+            setPhotoSignatureMessage(
+                result.message || 'Photograph and signature uploaded successfully.'
+            );
+
+        } catch (error) {
+            setPhotoSignatureSuccess(false);
+            setPhotoSignatureMessage(
+                error.message || 'Unable to upload photograph and signature.'
+            );
+        } finally {
+            setPhotoSignatureUploading(false);
+        }
+    };
+
+    const fetchPhotoSignature = async () => {
+
+        try {
+
+            setPhotoSignatureLoading(true);
+
+            const token = sessionStorage.getItem('token');
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/Document/fetch-photo-signature`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            console.log("Photo Signature API Response:", result);
+
+            if (!response.ok || !result.success) {
+
+                console.log("Photo Signature Fetch Failed:", result.message);
+
+                return;
+            }
+
+            setPhotoBase64(result.photoBase64);
+            setSignatureBase64(result.signatureBase64);
+
+            setPhotoPreview(`data:image/jpeg;base64,${result.photoBase64}`);
+            setSignaturePreview(`data:image/jpeg;base64,${result.signatureBase64}`);
+
+            console.log("Application Number:", result.applicationNumber);
+            console.log("Photo Base64:", result.photoBase64);
+            console.log("Signature Base64:", result.signatureBase64);
+
+            console.log("Photograph and Signature fetched successfully.");
+
+        } catch (error) {
+
+            console.error("Error fetching photograph and signature:", error);
+
+        } finally {
+
+            setPhotoSignatureLoading(false);
+
+        }
+    };
+
+    useEffect(() => {
+        fetchPhotoSignature();
+    }, []);
+
     return (
         <>
             <style>{`
@@ -1787,6 +2148,493 @@ function Application() {
 				        grid-template-columns: 1fr;
 				    }
 				}
+				/* =========================================
+				   MARTYR FAMILY - EXISTING PDF CARD
+				========================================= */
+
+				.reg-field .martyr-pdf-card {
+				    display: flex !important;
+				    align-items: center !important;
+				    gap: 12px !important;
+
+				    width: calc(100% - 25px) !important;
+				    max-width: calc(100% - 25px) !important;
+				    min-width: 0 !important;
+
+				    box-sizing: border-box !important;
+				    padding: 12px 15px !important;
+				    margin: 10px 25px 12px 0 !important;
+
+				    background: #f5faf7 !important;
+				    border: 1px solid #cfe5d7 !important;
+				    border-radius: 8px !important;
+
+				    overflow: hidden !important;
+				}
+
+				/* PDF Icon */
+				.martyr-pdf-icon {
+				    width: 44px;
+				    height: 48px;
+				    min-width: 44px;
+
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+
+				    background: #fff0f0;
+				    color: #dc3545;
+
+				    border: 1px solid #f3d0d0;
+				    border-radius: 7px;
+
+				    font-size: 27px;
+				}
+
+				.martyr-pdf-icon svg {
+				    width: 26px;
+				    height: 30px;
+				}
+
+				/* PDF Information */
+				.reg-field .martyr-pdf-info {
+				    flex: 1 1 auto !important;
+				    min-width: 0 !important;
+				}
+
+				.reg-field .martyr-pdf-title {
+				    font-size: 13px !important;
+				    font-weight: 600 !important;
+				    color: #263b50 !important;
+				    margin-bottom: 5px !important;
+				}
+
+				.reg-field .martyr-pdf-status {
+				    display: flex !important;
+				    align-items: center !important;
+				    gap: 6px !important;
+
+				    font-size: 11px !important;
+				    color: #398253 !important;
+				}
+
+				.reg-field .martyr-pdf-dot {
+				    width: 7px !important;
+				    height: 7px !important;
+				    min-width: 7px !important;
+
+				    background: #36a269 !important;
+				    border-radius: 50% !important;
+				}
+
+				/* View PDF Button */
+				.reg-field .martyr-pdf-view {
+				    display: inline-flex !important;
+				    align-items: center !important;
+				    justify-content: center !important;
+				    gap: 7px !important;
+
+				    padding: 8px 13px !important;
+				    margin-left: auto !important;
+				    flex-shrink: 0 !important;
+
+				    background: #287b50 !important;
+				    color: #ffffff !important;
+
+				    text-decoration: none !important;
+				    border-radius: 5px !important;
+
+				    font-size: 12px !important;
+				    font-weight: 600 !important;
+				    white-space: nowrap !important;
+
+				    transition: background 0.2s ease !important;
+				}
+
+				.reg-field .martyr-pdf-view:hover {
+				    background: #1e613e !important;
+				}
+
+				/* =========================================
+				   PDF UPLOAD BOX
+				========================================= */
+
+				.reg-field .martyr-upload-box {
+				    display: block !important;
+
+				    width: calc(100% - 25px) !important;
+				    max-width: calc(100% - 25px) !important;
+				    min-width: 0 !important;
+
+				    box-sizing: border-box !important;
+				    margin: 0 25px 0 0 !important;
+				    padding: 12px !important;
+
+				    background: #fafbfc !important;
+				    border: 1px dashed #bdcbd6 !important;
+				    border-radius: 7px !important;
+				}
+
+				.reg-field .martyr-upload-box input[type="file"] {
+				    display: block !important;
+
+				    width: 100% !important;
+				    max-width: 100% !important;
+				    min-width: 0 !important;
+
+				    box-sizing: border-box !important;
+				    margin: 0 !important;
+
+				    font-size: 12px !important;
+				    color: #46576a !important;
+				}
+
+				.reg-field .martyr-upload-hint {
+				    display: block !important;
+				    margin-top: 7px !important;
+
+				    color: #788797 !important;
+				    font-size: 11px !important;
+				}
+
+				/* =========================================
+				   MOBILE RESPONSIVE
+				========================================= */
+
+				@media (max-width: 480px) {
+
+				    .reg-field .martyr-pdf-card {
+				        flex-wrap: wrap !important;
+				        padding: 10px !important;
+				    }
+
+				    .reg-field .martyr-pdf-view {
+				        margin-left: auto !important;
+				    }
+
+				    .reg-field .martyr-pdf-title {
+				        font-size: 12px !important;
+				    }
+
+				    .reg-field .martyr-upload-box {
+				        padding: 9px !important;
+				    }
+				}
+				.document-panel {
+				    margin-bottom: 20px;
+				}
+
+				.document-required {
+				    font-size: 11px;
+				    color: #d97706;
+				    background: #fff7ed;
+				    padding: 6px 11px;
+				    border-radius: 20px;
+				    font-weight: 600;
+				}
+
+				.document-intro {
+				    background: #eff6ff;
+				    border: 1px solid #dbeafe;
+				    color: #315b86;
+				    padding: 12px 15px;
+				    border-radius: 7px;
+				    font-size: 13px;
+				    margin-bottom: 20px;
+				}
+
+				.document-intro i {
+				    margin-right: 8px;
+				    color: #2878bd;
+				}
+
+				.document-upload-grid {
+				    display: grid;
+				    grid-template-columns: repeat(2, minmax(0, 1fr));
+				    gap: 20px;
+				}
+
+				.document-card {
+				    border: 1px solid #dce5e9;
+				    border-radius: 10px;
+				    padding: 18px;
+				    background: #fff;
+				    min-width: 0;
+				}
+
+				.document-card__header {
+				    display: flex;
+				    align-items: center;
+				    gap: 12px;
+				    padding-bottom: 14px;
+				    border-bottom: 1px solid #edf1f3;
+				}
+
+				.document-card__icon {
+				    width: 42px;
+				    height: 42px;
+				    border-radius: 9px;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    font-size: 19px;
+				}
+
+				.photo-icon {
+				    background: #eaf3ff;
+				    color: #2878bd;
+				}
+
+				.signature-icon {
+				    background: #e9f8f0;
+				    color: #26965d;
+				}
+
+				.document-card__header h4 {
+				    margin: 0 0 4px;
+				    font-size: 15px;
+				    color: #263746;
+				}
+
+				.document-card__header p {
+				    margin: 0;
+				    font-size: 11px;
+				    color: #7b8994;
+				}
+
+				.document-instructions {
+				    background: #f7f9fb;
+				    border-radius: 7px;
+				    padding: 12px;
+				    margin: 14px 0;
+				}
+
+				.document-instructions div {
+				    font-size: 12px;
+				    color: #536575;
+				    margin: 7px 0;
+				}
+
+				.document-instructions i {
+				    color: #26965d;
+				    margin-right: 7px;
+				}
+
+				.document-preview {
+				    height: 150px;
+				    border: 1px dashed #bdcbd5;
+				    border-radius: 8px;
+				    background: #f8fafc;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    overflow: hidden;
+				    margin-bottom: 13px;
+				}
+
+				.document-preview img {
+				    max-width: 100%;
+				    max-height: 140px;
+				    object-fit: contain;
+				}
+
+				.signature-preview img {
+				    max-width: 90%;
+				    max-height: 100px;
+				}
+
+				.document-placeholder {
+				    display: flex;
+				    flex-direction: column;
+				    align-items: center;
+				    gap: 8px;
+				    color: #9aa9b5;
+				}
+
+				.document-placeholder i {
+				    font-size: 34px;
+				}
+
+				.document-placeholder span {
+				    font-size: 12px;
+				}
+
+				.document-upload-btn {
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    gap: 8px;
+				    width: 100%;
+				    padding: 11px;
+				    background: #eaf3ff;
+				    color: #2674b5;
+				    border: 1px solid #c9def5;
+				    border-radius: 7px;
+				    font-size: 13px;
+				    font-weight: 600;
+				    cursor: pointer;
+				    box-sizing: border-box;
+				}
+
+				.document-upload-btn:hover {
+				    background: #dcecff;
+				}
+
+				.document-selected {
+				    display: flex;
+				    align-items: center;
+				    gap: 7px;
+				    margin-top: 12px;
+				    color: #248653;
+				    font-size: 11px;
+				    overflow-wrap: anywhere;
+				}
+
+				.document-selected button {
+				    margin-left: auto;
+				    border: none;
+				    background: transparent;
+				    color: #dc4545;
+				    cursor: pointer;
+				    font-size: 11px;
+				    font-weight: 600;
+				}
+
+				.document-error {
+				    margin-top: 10px;
+				    padding: 9px;
+				    background: #fff1f1;
+				    color: #d33c3c;
+				    border-radius: 5px;
+				    font-size: 11px;
+				}
+
+				.document-error i {
+				    margin-right: 6px;
+				}
+
+				.document-bottom-note {
+				    margin-top: 18px;
+				    font-size: 12px;
+				    color: #657786;
+				}
+
+				.document-bottom-note i {
+				    color: #26965d;
+				    margin-right: 7px;
+				}
+
+				@media (max-width: 700px) {
+				    .document-upload-grid {
+				        grid-template-columns: 1fr;
+				    }
+
+				    .document-card {
+				        padding: 14px;
+				    }
+				}
+				.photo-verify-btn {
+				    width: 100%;
+				    margin-top: 10px;
+				    padding: 11px;
+				    background: #198754;
+				    color: #fff;
+				    border: none;
+				    border-radius: 7px;
+				    font-size: 13px;
+				    font-weight: 600;
+				    cursor: pointer;
+				}
+
+				.photo-verify-btn:hover {
+				    background: #146c43;
+				}
+
+				.photo-verify-btn:disabled {
+				    opacity: 0.6;
+				    cursor: not-allowed;
+				}
+				.photo-verify-success {
+				    margin-top: 10px;
+				    padding: 10px;
+				    background: #eaf8ef;
+				    color: #21864e;
+				    border-radius: 6px;
+				    font-size: 12px;
+				}
+				.photo-verify-btn {
+				    display: block !important;
+				    width: 100% !important;
+				    min-height: 38px !important;
+				    margin-top: 10px;
+				    padding: 10px !important;
+				    background: #198754 !important;
+				    color: #ffffff !important;
+				    border: none !important;
+				    border-radius: 7px;
+				    font-size: 13px !important;
+				    font-weight: 600 !important;
+				    line-height: normal !important;
+				    text-align: center !important;
+				    cursor: pointer;
+				    opacity: 1 !important;
+				}
+
+				.photo-verify-btn.photo-verified {
+				    background: #e8f7ee !important;
+				    color: #198754 !important;
+				    border: 1px solid #a9dfbd !important;
+				    cursor: default;
+				}
+				.photo-verify-error {
+				    margin-top: 10px;
+				    padding: 10px;
+				    background: #fff1f1;
+				    color: #d93025;
+				    border: 1px solid #f5c2c2;
+				    border-radius: 6px;
+				    font-size: 12px;
+				}
+
+				.photo-verify-success {
+				    margin-top: 10px;
+				    padding: 10px;
+				    background: #e8f7ee;
+				    color: #198754;
+				    border: 1px solid #c5e8d1;
+				    border-radius: 6px;
+				    font-size: 12px;
+				}
+				.document-submit-area {
+				    margin-top: 22px;
+				    text-align: center;
+				}
+
+				.document-submit-btn {
+				    min-width: 280px;
+				    padding: 12px 24px;
+				    background: #198754;
+				    color: #fff;
+				    border: none;
+				    border-radius: 7px;
+				    font-size: 14px;
+				    font-weight: 600;
+				    cursor: pointer;
+				}
+
+				.document-submit-btn i {
+				    margin-left: 9px;
+				}
+
+				.document-submit-btn:hover:not(:disabled) {
+				    background: #146c43;
+				}
+
+				.document-submit-btn:disabled {
+				    background: #aab7b0;
+				    cursor: not-allowed;
+				    opacity: 0.8;
+				}
 
 
 
@@ -2158,75 +3006,75 @@ function Application() {
                                     </div>
 
 
-									{/* Religion */}
-									   <div className="reg-field">
-									       <label>
-									           Religion <span className="reg-req">*</span>
-									       </label>
+                                    {/* Religion */}
+                                    <div className="reg-field">
+                                        <label>
+                                            Religion <span className="reg-req">*</span>
+                                        </label>
 
-									       <select
-									           className={`reg-input ${religionError ? 'reg-input--error' : ''}`}
-									           name="religion"
-									           value={religion}
-									           onChange={(e) => {
-									               setReligion(e.target.value);
-									               setReligionError('');
-									               if (e.target.value !== "OTHERS") {
-									                   setOtherReligion('');
-									                   setOtherReligionError('');
-									               }
-									           }}
-									       >
-									           <option value="">Select Religion</option>
-									           <option value="HINDU">HINDU</option>
-									           <option value="MUSLIM">MUSLIM</option>
-									           <option value="SIKH">SIKH</option>
-									           <option value="CHRISTIAN">CHRISTIAN</option>
-									           <option value="JAIN">JAIN</option>
-									           <option value="OTHERS">OTHERS</option>
-									       </select>
+                                        <select
+                                            className={`reg-input ${religionError ? 'reg-input--error' : ''}`}
+                                            name="religion"
+                                            value={religion}
+                                            onChange={(e) => {
+                                                setReligion(e.target.value);
+                                                setReligionError('');
+                                                if (e.target.value !== "OTHERS") {
+                                                    setOtherReligion('');
+                                                    setOtherReligionError('');
+                                                }
+                                            }}
+                                        >
+                                            <option value="">Select Religion</option>
+                                            <option value="HINDU">HINDU</option>
+                                            <option value="MUSLIM">MUSLIM</option>
+                                            <option value="SIKH">SIKH</option>
+                                            <option value="CHRISTIAN">CHRISTIAN</option>
+                                            <option value="JAIN">JAIN</option>
+                                            <option value="OTHERS">OTHERS</option>
+                                        </select>
 
-									       {religionError && (
-									           <small className="reg-error-msg">{religionError}</small>
-									       )}
-									   </div>
-									   
-									   {religion === "OTHERS" && (
-									       <div className="other-religion-panel">
+                                        {religionError && (
+                                            <small className="reg-error-msg">{religionError}</small>
+                                        )}
+                                    </div>
 
-									           <div className="other-religion-header">
-									               Other Religion Information
-									           </div>
+                                    {religion === "OTHERS" && (
+                                        <div className="other-religion-panel">
 
-									           <div className="other-religion-body">
-									               <div className="reg-field">
-									                   <label>
-									                       Other Religion <span className="reg-req">*</span>
-									                   </label>
+                                            <div className="other-religion-header">
+                                                Other Religion Information
+                                            </div>
 
-									                   <input
-									                       type="text"
-									                       className={`reg-input ${otherReligionError ? 'reg-input--error' : ''}`}
-									                       name="otherReligion"
-									                       placeholder="Enter Other Religion"
-									                       autoComplete="off"
-									                       value={otherReligion}
-									                       onChange={(e) => {
-									                           setOtherReligion(e.target.value);
-									                           setOtherReligionError('');
-									                       }}
-									                   />
+                                            <div className="other-religion-body">
+                                                <div className="reg-field">
+                                                    <label>
+                                                        Other Religion <span className="reg-req">*</span>
+                                                    </label>
 
-									                   {otherReligionError && (
-									                       <small className="reg-error-msg">
-									                           {otherReligionError}
-									                       </small>
-									                   )}
-									               </div>
-									           </div>
+                                                    <input
+                                                        type="text"
+                                                        className={`reg-input ${otherReligionError ? 'reg-input--error' : ''}`}
+                                                        name="otherReligion"
+                                                        placeholder="Enter Other Religion"
+                                                        autoComplete="off"
+                                                        value={otherReligion}
+                                                        onChange={(e) => {
+                                                            setOtherReligion(e.target.value);
+                                                            setOtherReligionError('');
+                                                        }}
+                                                    />
 
-									       </div>
-									   )}
+                                                    {otherReligionError && (
+                                                        <small className="reg-error-msg">
+                                                            {otherReligionError}
+                                                        </small>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    )}
 
 
 
@@ -2762,29 +3610,71 @@ function Application() {
                                 </div>
                                 {martyrFamily === 'YES' && (
                                     <div className="reg-field">
-
+                                        <br />
                                         <label>
                                             Upload Supporting Document (PDF)
                                             <span className="reg-req">*</span>
                                         </label>
 
-                                        <input
-                                            type="file"
-                                            accept=".pdf,application/pdf"
-                                            onChange={(e) => {
-                                                const file = e.target.files[0];
+                                        {martyrFamilyPdf && (
+                                            <div className="martyr-pdf-card">
 
-                                                if (file && file.type !== 'application/pdf') {
-                                                    setMartyrFamilyFile(null);
-                                                    setMartyrFamilyFileError('Only PDF files are allowed.');
-                                                    e.target.value = '';
-                                                    return;
-                                                }
+                                                <div className="martyr-pdf-icon">
+                                                    <FaFilePdf />
+                                                </div>
 
-                                                setMartyrFamilyFile(file || null);
-                                                setMartyrFamilyFileError('');
-                                            }}
-                                        />
+                                                <div className="martyr-pdf-info">
+                                                    <div className="martyr-pdf-title">
+                                                        Martyr Family Supporting Document
+                                                    </div>
+
+                                                    <div className="martyr-pdf-status">
+                                                        <span className="martyr-pdf-dot"></span>
+                                                        Previously Uploaded
+                                                    </div>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={handleViewMartyrPdf}
+                                                    className="martyr-pdf-view"
+                                                >
+                                                    <i className="fa fa-eye"></i>
+                                                    View PDF
+                                                </button>
+
+                                            </div>
+                                        )}
+
+                                        <div className="martyr-upload-box">
+
+                                            <input
+                                                type="file"
+                                                accept=".pdf,application/pdf"
+                                                onChange={(e) => {
+
+                                                    const file = e.target.files[0];
+
+                                                    if (file && file.type !== 'application/pdf') {
+                                                        setMartyrFamilyFile(null);
+                                                        setMartyrFamilyFileError('Only PDF files are allowed.');
+                                                        e.target.value = '';
+                                                        return;
+                                                    }
+
+                                                    setMartyrFamilyFile(file || null);
+                                                    setMartyrFamilyFileError('');
+
+                                                }}
+                                            />
+
+                                            <small className="martyr-upload-hint">
+                                                {martyrFamilyPdf
+                                                    ? 'Choose a new PDF if you want to replace the existing document.'
+                                                    : 'Upload your supporting document in PDF format.'}
+                                            </small>
+
+                                        </div>
 
                                         {martyrFamilyFileError && (
                                             <small className="reg-error-msg">
@@ -2928,17 +3818,17 @@ function Application() {
                                             className={`reg-input ${exServicemanError ? 'reg-input--error' : ''}`}
                                             name="exServiceman"
                                             value={exServiceman}
-											onChange={(e) => {
-											    setExServiceman(e.target.value);
-											    setExServicemanError('');
+                                            onChange={(e) => {
+                                                setExServiceman(e.target.value);
+                                                setExServicemanError('');
 
-											    if (e.target.value !== "YES") {
-											        setExServicemanIdCardNo('');
-											        setExServicemanIssuingDistrict('');
-											        setExServicemanIdCardNoError('');
-											        setExServicemanIssuingDistrictError('');
-											    }
-											}}
+                                                if (e.target.value !== "YES") {
+                                                    setExServicemanIdCardNo('');
+                                                    setExServicemanIssuingDistrict('');
+                                                    setExServicemanIdCardNoError('');
+                                                    setExServicemanIssuingDistrictError('');
+                                                }
+                                            }}
                                         >
                                             <option value="">Select</option>
                                             <option value="YES">YES</option>
@@ -2949,82 +3839,82 @@ function Application() {
                                             <small className="reg-error-msg">{exServicemanError}</small>
                                         )}
                                     </div>
-									
-									{/* Existing row containing Ex-Serviceman and other fields */}
-									<div className="reg-row">
 
-									    <div className="reg-field">
-									        {/* Your existing Ex-Serviceman dropdown */}
-									    </div>
+                                    {/* Existing row containing Ex-Serviceman and other fields */}
+                                    <div className="reg-row">
 
-									    {/* Other existing fields in this row */}
+                                        <div className="reg-field">
+                                            {/* Your existing Ex-Serviceman dropdown */}
+                                        </div>
 
-									</div>
+                                        {/* Other existing fields in this row */}
 
-									{/* Full-width panel below the row */}
+                                    </div>
 
-									{exServiceman === "YES" && (
-									    <div className="caste-sub-panel has-other-caste">
+                                    {/* Full-width panel below the row */}
 
-									        <div className="caste-sub-header">
-									            Ex-Serviceman Information
-									        </div>
+                                    {exServiceman === "YES" && (
+                                        <div className="caste-sub-panel has-other-caste">
 
-									        <div className="caste-sub-body">
+                                            <div className="caste-sub-header">
+                                                Ex-Serviceman Information
+                                            </div>
 
-									            <div className="reg-field">
-									                <label>
-									                    Ex-Serviceman ID Card No. issued by Zila Sainik Board
-									                    <span className="reg-req">*</span>
-									                </label>
+                                            <div className="caste-sub-body">
 
-									                <input
-									                    type="text"
-									                    className={`reg-input ${exServicemanIdCardNoError ? 'reg-input--error' : ''}`}
-									                    name="exServicemanIdCardNo"
-									                    placeholder="Enter Ex-Serviceman ID Card No."
-									                    value={exServicemanIdCardNo}
-									                    onChange={(e) => {
-									                        setExServicemanIdCardNo(e.target.value);
-									                        setExServicemanIdCardNoError('');
-									                    }}
-									                />
+                                                <div className="reg-field">
+                                                    <label>
+                                                        Ex-Serviceman ID Card No. issued by Zila Sainik Board
+                                                        <span className="reg-req">*</span>
+                                                    </label>
 
-									                {exServicemanIdCardNoError && (
-									                    <small className="reg-error-msg">
-									                        {exServicemanIdCardNoError}
-									                    </small>
-									                )}
-									            </div>
+                                                    <input
+                                                        type="text"
+                                                        className={`reg-input ${exServicemanIdCardNoError ? 'reg-input--error' : ''}`}
+                                                        name="exServicemanIdCardNo"
+                                                        placeholder="Enter Ex-Serviceman ID Card No."
+                                                        value={exServicemanIdCardNo}
+                                                        onChange={(e) => {
+                                                            setExServicemanIdCardNo(e.target.value);
+                                                            setExServicemanIdCardNoError('');
+                                                        }}
+                                                    />
 
-									            <div className="reg-field">
-									                <label>
-									                    Ex-Serviceman ID Card issuing District
-									                    <span className="reg-req">*</span>
-									                </label>
+                                                    {exServicemanIdCardNoError && (
+                                                        <small className="reg-error-msg">
+                                                            {exServicemanIdCardNoError}
+                                                        </small>
+                                                    )}
+                                                </div>
 
-									                <input
-									                    type="text"
-									                    className={`reg-input ${exServicemanIssuingDistrictError ? 'reg-input--error' : ''}`}
-									                    name="exServicemanIssuingDistrict"
-									                    placeholder="Enter District"
-									                    value={exServicemanIssuingDistrict}
-									                    onChange={(e) => {
-									                        setExServicemanIssuingDistrict(e.target.value);
-									                        setExServicemanIssuingDistrictError('');
-									                    }}
-									                />
+                                                <div className="reg-field">
+                                                    <label>
+                                                        Ex-Serviceman ID Card issuing District
+                                                        <span className="reg-req">*</span>
+                                                    </label>
 
-									                {exServicemanIssuingDistrictError && (
-									                    <small className="reg-error-msg">
-									                        {exServicemanIssuingDistrictError}
-									                    </small>
-									                )}
-									            </div>
+                                                    <input
+                                                        type="text"
+                                                        className={`reg-input ${exServicemanIssuingDistrictError ? 'reg-input--error' : ''}`}
+                                                        name="exServicemanIssuingDistrict"
+                                                        placeholder="Enter District"
+                                                        value={exServicemanIssuingDistrict}
+                                                        onChange={(e) => {
+                                                            setExServicemanIssuingDistrict(e.target.value);
+                                                            setExServicemanIssuingDistrictError('');
+                                                        }}
+                                                    />
 
-									        </div>
-									    </div>
-									)}
+                                                    {exServicemanIssuingDistrictError && (
+                                                        <small className="reg-error-msg">
+                                                            {exServicemanIssuingDistrictError}
+                                                        </small>
+                                                    )}
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    )}
 
 
 
@@ -3212,19 +4102,217 @@ function Application() {
                             <h2>Upload Documents &amp; Declaration</h2>
                         </div>
 
-                        <section className="reg-panel">
+                        <section className="reg-panel document-panel">
 
                             <div className="reg-panel__head">
-                                <h3>Documents and Declaration</h3>
+                                <h3>Photo & Signature Upload</h3>
+                                <span className="document-required">Required Documents</span>
                             </div>
 
                             <div className="reg-panel__body">
-                                <div className="reg-alert reg-alert--ready">
-                                    Photograph, signature, preview and declaration
-                                    fields will be added here.
-                                </div>
-                            </div>
 
+                                <div className="document-intro">
+                                    <i className="fa fa-info-circle"></i>
+                                    Please upload your recent photograph and signature according to the specifications below.
+                                </div>
+
+                                <div className="document-upload-grid">
+
+                                    {/* PHOTOGRAPH */}
+
+                                    <div className="document-card">
+
+                                        <div className="document-card__header">
+                                            <div className="document-card__icon photo-icon">
+                                                <i className="fa fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <h4>Photograph</h4>
+                                                <p>Upload your recent passport-size photo</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="document-instructions">
+                                            <div><i className="fa fa-check-circle"></i> Maximum size: 35 KB</div>
+                                            <div><i className="fa fa-check-circle"></i> Width: 150–220 pixels</div>
+                                            <div><i className="fa fa-check-circle"></i> Height: 250–320 pixels</div>
+                                            <div><i className="fa fa-check-circle"></i> Format: JPG / PNG</div>
+                                        </div>
+
+                                        <div className="document-preview">
+
+                                            {photoPreview ? (
+                                                <img src={photoPreview} alt="Photograph preview" />
+                                            ) : (
+                                                <div className="document-placeholder">
+                                                    <i className="fa fa-user"></i>
+                                                    <span>Photo Preview</span>
+                                                </div>
+                                            )}
+
+                                        </div>
+
+                                        <label className="document-upload-btn">
+                                            <i className="fa fa-cloud-upload"></i>
+                                            {photoPreview ? 'Change Photograph' : 'Upload Photograph'}
+
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png"
+                                                hidden
+                                                onChange={(e) => {
+                                                    handleDocumentUpload(e.target.files[0], 'photo');
+                                                    e.target.value = '';
+                                                }}
+                                            />
+                                        </label>
+
+
+                                        {photoVerifyMessage && (
+                                            <div className={photoVerified ? 'photo-verify-success' : 'photo-verify-error'}>
+                                                <i className={`fa ${photoVerified ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i>
+                                                {photoVerifyMessage}
+                                            </div>
+                                        )}
+
+                                        {photoFile && (
+                                            <button
+                                                type="button"
+                                                className={`photo-verify-btn ${photoVerified ? 'photo-verified' : ''}`}
+                                                onClick={handleVerifyPhoto}
+                                                disabled={photoVerifying || photoVerified}
+                                            >
+                                                {photoVerifying
+                                                    ? 'Verifying Photo...'
+                                                    : photoVerified
+                                                        ? '✓ Photo Verified'
+                                                        : 'Verify Photo'}
+                                            </button>
+                                        )}
+
+                                        {photoError && (
+                                            <div className="document-error">
+                                                <i className="fa fa-exclamation-circle"></i>
+                                                {photoError}
+                                            </div>
+                                        )}
+
+                                    </div>
+
+
+                                    {/* SIGNATURE */}
+
+                                    <div className="document-card">
+
+                                        <div className="document-card__header">
+                                            <div className="document-card__icon signature-icon">
+                                                <i className="fa fa-pencil"></i>
+                                            </div>
+                                            <div>
+                                                <h4>Signature</h4>
+                                                <p>Upload your scanned signature</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="document-instructions">
+                                            <div><i className="fa fa-check-circle"></i> Maximum size: 30 KB</div>
+                                            <div><i className="fa fa-check-circle"></i> Width: 150–220 pixels</div>
+                                            <div><i className="fa fa-check-circle"></i> Height: 100–180 pixels</div>
+                                            <div><i className="fa fa-check-circle"></i> Format: JPG / PNG</div>
+                                        </div>
+
+                                        <div className="document-preview signature-preview">
+
+                                            {signaturePreview ? (
+                                                <img src={signaturePreview} alt="Signature preview" />
+                                            ) : (
+                                                <div className="document-placeholder">
+                                                    <i className="fa fa-pencil"></i>
+                                                    <span>Signature Preview</span>
+                                                </div>
+                                            )}
+
+                                        </div>
+
+                                        <label className="document-upload-btn">
+                                            <i className="fa fa-cloud-upload"></i>
+                                            {signaturePreview ? 'Change Signature' : 'Upload Signature'}
+
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png"
+                                                hidden
+                                                onChange={(e) => {
+                                                    handleDocumentUpload(e.target.files[0], 'signature');
+                                                    e.target.value = '';
+                                                }}
+                                            />
+                                        </label>
+
+                                        {signatureFile && (
+                                            <div className="document-selected">
+                                                <i className="fa fa-check-circle"></i>
+                                                {signatureFile.name}
+
+                                                <button type="button" onClick={() => removeDocument('signature')}>
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {signatureError && (
+                                            <div className="document-error">
+                                                <i className="fa fa-exclamation-circle"></i>
+                                                {signatureError}
+                                            </div>
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+                                <div className="document-submit-area">
+                                    <button
+                                        type="button"
+                                        className="document-submit-btn"
+                                        onClick={handleUploadPhotoSignature}
+                                        disabled={
+                                            (!photoFile && !photoBase64) ||
+                                            (!signatureFile && !signatureBase64) ||
+                                            (!photoVerified && !photoBase64) ||
+                                            photoVerifying ||
+                                            photoSignatureUploading
+                                        }
+                                    >
+                                        {photoSignatureUploading
+                                            ? 'Uploading...'
+                                            : 'Upload Photograph & Signature'}
+
+                                        {!photoSignatureUploading && (
+                                            <i className="fa fa-cloud-upload"></i>
+                                        )}
+                                    </button>
+
+                                    {photoSignatureMessage && (
+                                        <div className={photoSignatureSuccess
+                                            ? 'photo-verify-success'
+                                            : 'photo-verify-error'
+                                        }>
+                                            <i className={`fa ${photoSignatureSuccess
+                                                ? 'fa-check-circle'
+                                                : 'fa-exclamation-circle'
+                                                }`}></i>
+                                            {photoSignatureMessage}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="document-bottom-note">
+                                    <i className="fa fa-shield"></i>
+                                    Ensure that both uploaded images are clear and readable before proceeding.
+                                </div>
+
+                            </div>
                         </section>
 
                         <div className="reg-stepnav">
