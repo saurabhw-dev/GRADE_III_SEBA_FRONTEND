@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import API_BASE_URL from '../../../../apiConfig';
-import { FaFilePdf , FaCamera , FaSignature   } from "react-icons/fa";
+import { FaFilePdf, FaCamera, FaSignature } from "react-icons/fa";
 
 function Application() {
     const [currentStep, setCurrentStep] = useState(1);
@@ -279,46 +279,46 @@ function Application() {
         window.open(pdfUrl, '_blank');
     };
 
-	const [showStep1Errors, setShowStep1Errors] = useState(false);
-	const step1ErrorList = [
-	    { field: "Applicant Full Name", message: fullNameError },
-	    { field: "Date of Birth", message: dobError },
-	    { field: "Gender", message: genderError },
-	    { field: "Father / Guardian Name", message: fatherGuardianError },
-	    { field: "Mother Name", message: motherNameError },
-	    { field: "Category", message: categoryError },
-	    { field: "Caste", message: casteError },
-	    { field: "Other Caste", message: otherCasteError },
-	    { field: "Nationality", message: nationalityError },
-	    { field: "Employment Exchange Number", message: employmentExchangeError },
-	    { field: "Religion", message: religionError },
-	    { field: "Other Religion", message: otherReligionError },
-	    { field: "Permanent Address 1", message: permanentAddress1Error },
-	    { field: "Permanent Address 2", message: permanentAddress2Error },
-	    { field: "Permanent Address 3", message: permanentAddress3Error },
-	    { field: "Permanent City", message: permanentCityError },
-	    { field: "Permanent Police Station", message: permanentPoliceStationError },
-	    { field: "Permanent PIN", message: permanentPinError },
-	    { field: "Permanent District", message: permanentDistrictError },
-	    { field: "Present Address 1", message: presentAddress1Error },
-	    { field: "Present Address 2", message: presentAddress2Error },
-	    { field: "Present Address 3", message: presentAddress3Error },
-	    { field: "Present City", message: presentCityError },
-	    { field: "Present Police Station", message: presentPoliceStationError },
-	    { field: "Present PIN", message: presentPinError },
-	    { field: "Present District", message: presentDistrictError },
-	    { field: "Martyr Family", message: martyrFamilyError },
-	    { field: "Martyr Supporting PDF", message: martyrFamilyFileError },
-	    { field: "Divyang", message: divyangError },
-	    { field: "Percentage of Disability", message: percentageError },
-	    { field: "Divyang Type", message: divyangTypeError },
-	    { field: "Ex-Serviceman", message: exServicemanError },
-	    { field: "Ex-Serviceman ID Card", message: exServicemanIdCardNoError },
-	    { field: "Ex-Serviceman Issuing District", message: exServicemanIssuingDistrictError },
-	    { field: "Mobile Number", message: mobileNumberError },
-	    { field: "Email ID", message: emailError }
-	].filter(error => error.message);
-	
+    const [showStep1Errors, setShowStep1Errors] = useState(false);
+    const step1ErrorList = [
+        { field: "Applicant Full Name", message: fullNameError },
+        { field: "Date of Birth", message: dobError },
+        { field: "Gender", message: genderError },
+        { field: "Father / Guardian Name", message: fatherGuardianError },
+        { field: "Mother Name", message: motherNameError },
+        { field: "Category", message: categoryError },
+        { field: "Caste", message: casteError },
+        { field: "Other Caste", message: otherCasteError },
+        { field: "Nationality", message: nationalityError },
+        { field: "Employment Exchange Number", message: employmentExchangeError },
+        { field: "Religion", message: religionError },
+        { field: "Other Religion", message: otherReligionError },
+        { field: "Permanent Address 1", message: permanentAddress1Error },
+        { field: "Permanent Address 2", message: permanentAddress2Error },
+        { field: "Permanent Address 3", message: permanentAddress3Error },
+        { field: "Permanent City", message: permanentCityError },
+        { field: "Permanent Police Station", message: permanentPoliceStationError },
+        { field: "Permanent PIN", message: permanentPinError },
+        { field: "Permanent District", message: permanentDistrictError },
+        { field: "Present Address 1", message: presentAddress1Error },
+        { field: "Present Address 2", message: presentAddress2Error },
+        { field: "Present Address 3", message: presentAddress3Error },
+        { field: "Present City", message: presentCityError },
+        { field: "Present Police Station", message: presentPoliceStationError },
+        { field: "Present PIN", message: presentPinError },
+        { field: "Present District", message: presentDistrictError },
+        { field: "Martyr Family", message: martyrFamilyError },
+        { field: "Martyr Supporting PDF", message: martyrFamilyFileError },
+        { field: "Divyang", message: divyangError },
+        { field: "Percentage of Disability", message: percentageError },
+        { field: "Divyang Type", message: divyangTypeError },
+        { field: "Ex-Serviceman", message: exServicemanError },
+        { field: "Ex-Serviceman ID Card", message: exServicemanIdCardNoError },
+        { field: "Ex-Serviceman Issuing District", message: exServicemanIssuingDistrictError },
+        { field: "Mobile Number", message: mobileNumberError },
+        { field: "Email ID", message: emailError }
+    ].filter(error => error.message);
+
     const handleNext = async () => {
 
         if (currentStep === 1) {
@@ -523,11 +523,11 @@ function Application() {
                 setEmailError('Please enter a valid Email Id.');
                 isValid = false;
             }
-			if (!isValid) {
-			    setShowStep1Errors(true);
-			    return;
-			}
-			setShowStep1Errors(false);
+            if (!isValid) {
+                setShowStep1Errors(true);
+                return;
+            }
+            setShowStep1Errors(false);
             const token = sessionStorage.getItem("token");
 
             if (!token) {
@@ -648,10 +648,10 @@ function Application() {
         }
 
         if (currentStep < 3) {
-			
-			if (currentStep === 2) {
-			      await fetchPhotoSignature();
-			  }
+
+            if (currentStep === 2) {
+                await fetchPhotoSignature();
+            }
             setCurrentStep(currentStep + 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -807,33 +807,33 @@ function Application() {
     };
 
 
-	const removeDocument = (type) => {
+    const removeDocument = (type) => {
 
-	    if (type === 'photo') {
+        if (type === 'photo') {
 
-	        if (photoPreview) {
-	            URL.revokeObjectURL(photoPreview);
-	        }
+            if (photoPreview) {
+                URL.revokeObjectURL(photoPreview);
+            }
 
-	        setPhotoFile(null);
-	        setPhotoBase64('');
-	        setPhotoPreview('');
-	        setPhotoError('');
-	        setPhotoVerified(false);
-	        setPhotoVerifyMessage('');
+            setPhotoFile(null);
+            setPhotoBase64('');
+            setPhotoPreview('');
+            setPhotoError('');
+            setPhotoVerified(false);
+            setPhotoVerifyMessage('');
 
-	    } else {
+        } else {
 
-	        if (signaturePreview) {
-	            URL.revokeObjectURL(signaturePreview);
-	        }
+            if (signaturePreview) {
+                URL.revokeObjectURL(signaturePreview);
+            }
 
-	        setSignatureFile(null);
-	        setSignatureBase64('');
-	        setSignaturePreview('');
-	        setSignatureError('');
-	    }
-	};
+            setSignatureFile(null);
+            setSignatureBase64('');
+            setSignaturePreview('');
+            setSignatureError('');
+        }
+    };
 
     const handleVerifyPhoto = async () => {
 
@@ -1030,7 +1030,7 @@ function Application() {
             setPhotoPreview(`data:image/jpeg;base64,${result.photoBase64}`);
             setSignaturePreview(`data:image/jpeg;base64,${result.signatureBase64}`);
 
-            
+
 
         } catch (error) {
 
@@ -1046,6 +1046,74 @@ function Application() {
     useEffect(() => {
         fetchPhotoSignature();
     }, []);
+
+    /* Education Qualification */
+    const POST_CATEGORIES = [
+        {
+            category: "Category I",
+            sub: "Bachelor Degree Level",
+            color: "#2a9bc9",
+            posts: [
+                { key: "A", label: "Bachelor`s Degree", color: "#c026d3" },
+                { key: "B", label: "Bachelor`s Degree with Computer Certificate/Diploma of minimum 6(six) months duration from a recognized Institute" },
+                { key: "C", label: "Bachelor`s Degree with Computer Certificate/Diploma of minimum 6(six) months duration and Stenography Certificate from recognized Institute" },
+                { key: "D", label: "Bachelor`s Degree in Library Science with Computer Certificate/Diploma of minimum 6(six) months duration from a recognized Institute." },
+            ],
+        },
+        {
+            category: "Category II",
+            sub: "HSSLC Level",
+            color: "#22b14c",
+            posts: [
+                { key: "E", label: "HSSLC or equivalent examination passed" },
+                { key: "F", label: "HSSLC (Science) Examination passed" },
+            ],
+        },
+        {
+            category: "Category III",
+            sub: "",
+            color: "#b91c1c",
+            posts: [
+                { key: "G", label: "HSLC or equivalent Examination passed with valid LMV Driving Licence" },
+            ],
+        },
+    ];
+
+    const [postAnswers, setPostAnswers] = useState(
+        Object.fromEntries("ABCDEFG".split("").map((k) => [k, "no"]))
+    );
+
+    const handlePostChange = (key, value) =>
+        setPostAnswers((prev) => ({ ...prev, [key]: value }));
+
+    const QUAL_ROWS = [
+        { id: "hslc", label: "HSLC or equivalent examination passed", tone: "info", stream: { type: "none" } },
+        { id: "hsslc", label: "HSSLC or equivalent examination passed", tone: "info", stream: { type: "select", options: ["Arts", "Science", "Commerce", "Vocational", "Other"] } },
+        { id: "grad", label: "Graduate degree", tone: "success", stream: { type: "select", options: ["BA", "BSc", "BCom", "BCA", "BE / BTech", "Other"] } },
+        { id: "dipcs", label: "Diploma in Computer Science", tone: "success", stream: { type: "select", options: ["DCA", "PGDCA", "Diploma (CS)", "Other"] } },
+        { id: "degcs", label: "Degree in computer science", tone: "success", stream: { type: "select", options: ["BCA", "BSc (CS)", "BE / BTech (CS)", "MCA", "Other"] } },
+        { id: "other1", label: "Other higher qualification, if any, professional qualification etc", tone: "accent", stream: { type: "text" } },
+        { id: "other2", label: "Other higher qualification, if any, professional qualification etc", tone: "accent", stream: { type: "text" } },
+    ];
+
+    const QUAL_EMPTY = {
+        stream: "", marks: "", total: "", year: "",
+        roll: "", school: "", board: "",
+    };
+
+    const calcPercent = (marks, total) => {
+        const m = parseFloat(marks);
+        const t = parseFloat(total);
+        if (!Number.isFinite(m) || !Number.isFinite(t) || t <= 0) return "";
+        return ((m / t) * 100).toFixed(2);
+    };
+
+    const [qualData, setQualData] = useState(
+        Object.fromEntries(QUAL_ROWS.map((r) => [r.id, { ...QUAL_EMPTY }]))
+    );
+
+    const handleQualChange = (id, field, value) =>
+        setQualData((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
 
     return (
         <>
@@ -2724,8 +2792,429 @@ function Application() {
 				    margin-bottom: 7px;
 				    line-height: 1.5;
 				}
+				/* ===== Theme: edit only these ===== */
+				.pt {
+				    --pt-head-from: #0f2a4a;
+				    --pt-head-to: #1d4f8c;
+				    --pt-text: #1f2937;
+				    --pt-muted: #6b7280;
+				    --pt-border: #dbe1ea;
+				    --pt-required: #dc2626;
+				    --pt-radius: 10px;
+				    --pt-pad-y: 7px;
+				    --pt-pad-x: 12px;
+				    --pt-font: 13px;
 
+				    --tone-info: #1d6fd1;
+				    --tone-success: #12935a;
+				    --tone-danger: #d23a3a;
 
+				    --yes: #12935a;
+				    --no: #64748b;
+				    --speed: 0.25s;
+				}
+
+				.pt-tone--info    { --tone: var(--tone-info); }
+				.pt-tone--success { --tone: var(--tone-success); }
+				.pt-tone--danger  { --tone: var(--tone-danger); }
+
+				/* ===== Container ===== */
+				.pt {
+				    border: 1px solid var(--pt-border);
+				    border-radius: var(--pt-radius);
+				    overflow-x: auto;
+				    background: #fff;
+				    box-shadow: 0 2px 10px rgb(15 42 74 / 0.06);
+				}
+
+				.pt__table {
+				    width: 100%;
+				    min-width: 680px;
+				    border-collapse: collapse;
+				    font-size: var(--pt-font);
+				    color: var(--pt-text);
+				}
+				.pt__col-cat { width: 170px; }
+				.pt__col-ans { width: 140px; }
+
+				.pt__table th,
+				.pt__table td {
+				    padding: var(--pt-pad-y) var(--pt-pad-x);
+				    border-bottom: 1px solid var(--pt-border);
+				    vertical-align: middle;
+				}
+
+				/* ===== Header ===== */
+				.pt__table thead th {
+				    padding: 10px var(--pt-pad-x);
+				    background: linear-gradient(90deg, var(--pt-head-from), var(--pt-head-to));
+				    color: #fff;
+				    font-size: 11.5px;
+				    font-weight: 600;
+				    letter-spacing: 0.07em;
+				    text-transform: uppercase;
+				    text-align: left;
+				    border-bottom: 0;
+				}
+				.pt__table thead th:last-child { text-align: center; }
+
+				/* ===== Category cell ===== */
+				.pt__cat {
+				    position: relative;
+				    text-align: left;
+				    background: linear-gradient(90deg,
+				        color-mix(in srgb, var(--tone) 14%, white),
+				        color-mix(in srgb, var(--tone) 4%, white));
+				    border-right: 1px solid var(--pt-border);
+				}
+				.pt__cat::before {
+				    content: "";
+				    position: absolute;
+				    inset: 0 auto 0 0;
+				    width: 4px;
+				    background: var(--tone);
+				}
+				.pt__cat span {
+				    display: block;
+				    font-weight: 700;
+				    color: var(--tone);
+				}
+				.pt__cat small {
+				    display: block;
+				    margin-top: 2px;
+				    font-size: 11.5px;
+				    font-weight: 500;
+				    color: var(--pt-muted);
+				}
+
+				.pt__table tbody tr.is-first > * { border-top: 2px solid var(--pt-border); }
+				.pt__table tbody tr:first-child > * { border-top: 0; }
+				.pt__table tbody tr:last-child > * { border-bottom: 0; }
+
+				/* ===== Row entrance animation ===== */
+				.pt__row {
+				    animation: pt-in 0.45s ease both;
+				    animation-delay: calc(var(--i) * 60ms);
+				}
+				@keyframes pt-in {
+				    from { opacity: 0; transform: translateY(8px); }
+				    to   { opacity: 1; transform: none; }
+				}
+
+				/* ===== Qualification cell ===== */
+				.pt__qual {
+				    position: relative;
+				    transition: background var(--speed);
+				}
+				.pt__qual::before {                 /* accent bar, grows when Yes */
+				    content: "";
+				    position: absolute;
+				    inset: 0 auto 0 0;
+				    width: 3px;
+				    background: var(--tone);
+				    transform: scaleY(0);
+				    transition: transform var(--speed) ease;
+				}
+
+				.pt__key {
+				    display: inline-grid;
+				    place-items: center;
+				    width: 22px;
+				    height: 22px;
+				    margin-right: 10px;
+				    border-radius: 50%;
+				    font-size: 11.5px;
+				    font-weight: 700;
+				    color: var(--tone);
+				    background: color-mix(in srgb, var(--tone) 12%, white);
+				    border: 1px solid color-mix(in srgb, var(--tone) 30%, white);
+				    vertical-align: top;
+				    transition: background var(--speed), color var(--speed), transform var(--speed);
+				}
+				.pt__text { display: inline-block; width: calc(100% - 36px); line-height: 1.4; }
+
+				.pt__req {
+				    margin-left: 3px;
+				    color: var(--pt-required);
+				    font-weight: 700;
+				    text-decoration: none;
+				}
+
+				/* ===== Row states ===== */
+				.pt__row:hover .pt__qual,
+				.pt__row:hover .pt__ans {
+				    background: color-mix(in srgb, var(--tone) 5%, white);
+				}
+				.pt__row.is-yes .pt__qual,
+				.pt__row.is-yes .pt__ans {
+				    background: color-mix(in srgb, var(--tone) 9%, white);
+				}
+				.pt__row.is-yes .pt__qual::before { transform: scaleY(1); }
+				.pt__row.is-yes .pt__key {
+				    color: #fff;
+				    background: var(--tone);
+				    border-color: var(--tone);
+				    animation: pt-pop 0.35s ease;
+				}
+				@keyframes pt-pop {
+				    0%   { transform: scale(1); }
+				    50%  { transform: scale(1.3); }
+				    100% { transform: scale(1); }
+				}
+
+				/* ===== Sliding Yes / No switch ===== */
+				.pt__ans { text-align: center; transition: background var(--speed); }
+
+				.pt__seg {
+				    position: relative;
+				    display: inline-grid;
+				    grid-template-columns: 1fr 1fr;
+				    padding: 2px;
+				    border-radius: 8px;
+				    background: #e8ecf2;
+				}
+				.pt__seg::before {                  /* sliding thumb */
+				    content: "";
+				    position: absolute;
+				    top: 2px;
+				    bottom: 2px;
+				    left: 2px;
+				    width: calc(50% - 2px);
+				    border-radius: 6px;
+				    background: var(--no);
+				    box-shadow: 0 1px 3px rgb(15 23 42 / 0.3);
+				    transform: translateX(100%);
+				    transition: transform var(--speed) cubic-bezier(.4, 1.3, .6, 1), background var(--speed);
+				}
+				.pt__seg[data-value="yes"]::before {
+				    transform: translateX(0);
+				    background: var(--yes);
+				}
+
+				.pt__opt {
+				    position: relative;
+				    z-index: 1;
+				    cursor: pointer;
+				}
+				.pt__opt input {
+				    position: absolute;
+				    inset: 0;
+				    opacity: 0;
+				    cursor: pointer;
+				}
+				.pt__opt span {
+				    display: block;
+				    min-width: 46px;
+				    padding: 4px 10px;
+				    text-align: center;
+				    font-size: 12px;
+				    font-weight: 600;
+				    color: var(--pt-muted);
+				    transition: color var(--speed);
+				}
+				.pt__opt input:checked + span { color: #fff; }
+				.pt__opt input:focus-visible + span {
+				    outline: 2px solid #2563eb;
+				    outline-offset: 1px;
+				    border-radius: 6px;
+				}
+
+				/* ===== Accessibility + mobile ===== */
+				@media (prefers-reduced-motion: reduce) {
+				    .pt__row, .pt__row *, .pt__seg::before { animation: none !important; transition: none !important; }
+				}
+				@media (max-width: 700px) {
+				    .pt__col-cat { width: 120px; }
+				}
+				/* ===== Theme: edit only these ===== */
+				.qd {
+				    --qd-head-from: #0f2a4a;
+				    --qd-head-to: #1d4f8c;
+				    --qd-text: #1f2937;
+				    --qd-muted: #6b7280;
+				    --qd-border: #dbe1ea;
+				    --qd-radius: 10px;
+				    --qd-font: 13px;
+				    --qd-input-h: 34px;
+
+				    --tone-info: #1d6fd1;
+				    --tone-success: #12935a;
+				    --tone-accent: #7c3aed;
+
+				    --speed: 0.22s;
+				}
+
+				.qd-tone--info    { --tone: var(--tone-info); }
+				.qd-tone--success { --tone: var(--tone-success); }
+				.qd-tone--accent  { --tone: var(--tone-accent); }
+
+				/* ===== Intro text ===== */
+				.qd__title {
+				    margin: 0 0 2px;
+				    font-size: 12.5px;
+				    font-weight: 700;
+				    letter-spacing: 0.04em;
+				    text-transform: uppercase;
+				    color: #1d4f8c;
+				}
+				.qd__note {
+				    margin: 0 0 12px;
+				    font-size: 12px;
+				    color: #6b7280;
+				}
+
+				/* ===== Container ===== */
+				.qd {
+				    overflow-x: auto;
+				    border: 1px solid var(--qd-border);
+				    border-radius: var(--qd-radius);
+				    background: #fff;
+				    box-shadow: 0 2px 10px rgb(15 42 74 / 0.06);
+				}
+
+				.qd__table {
+				    width: 100%;
+				    min-width: 1100px;
+				    border-collapse: separate;
+				    border-spacing: 0;
+				    font-size: var(--qd-font);
+				    color: var(--qd-text);
+				}
+
+				.qd__table th,
+				.qd__table td {
+				    padding: 8px 10px;
+				    border-bottom: 1px solid var(--qd-border);
+				    vertical-align: middle;
+				}
+				.qd__table tbody tr:last-child > * { border-bottom: 0; }
+
+				/* ===== Header ===== */
+				.qd__table thead th {
+				    padding: 11px 10px;
+				    background: linear-gradient(90deg, var(--qd-head-from), var(--qd-head-to));
+				    color: #fff;
+				    font-size: 11.5px;
+				    font-weight: 600;
+				    letter-spacing: 0.05em;
+				    text-transform: uppercase;
+				    text-align: center;
+				    border-bottom: 0;
+				    white-space: nowrap;
+				}
+				.qd__table thead th.qd__sticky { text-align: left; }
+
+				/* ===== Sticky first column ===== */
+				.qd__sticky {
+				    position: sticky;
+				    left: 0;
+				    z-index: 2;
+				    min-width: 220px;
+				    max-width: 240px;
+				}
+				.qd__table thead .qd__sticky { z-index: 3; }
+
+				/* ===== Row label ===== */
+				.qd__label {
+				    position: relative;
+				    padding-left: 26px !important;
+				    text-align: left;
+				    font-weight: 600;
+				    line-height: 1.35;
+				    background: linear-gradient(90deg,
+				        color-mix(in srgb, var(--tone) 12%, white),
+				        color-mix(in srgb, var(--tone) 4%, white));
+				    border-right: 1px solid var(--qd-border);
+				    transition: background var(--speed);
+				}
+				.qd__label::before {                 /* left bar */
+				    content: "";
+				    position: absolute;
+				    inset: 0 auto 0 0;
+				    width: 4px;
+				    background: var(--tone);
+				}
+				.qd__dot {
+				    position: absolute;
+				    left: 13px;
+				    top: 50%;
+				    width: 7px;
+				    height: 7px;
+				    margin-top: -3.5px;
+				    border-radius: 50%;
+				    background: var(--tone);
+				    opacity: 0.35;
+				    transition: opacity var(--speed), transform var(--speed);
+				}
+				.qd__row.is-filled .qd__dot {
+				    opacity: 1;
+				    transform: scale(1.4);
+				}
+
+				/* ===== Row animation + hover ===== */
+				.qd__row {
+				    animation: qd-in 0.45s ease both;
+				    animation-delay: calc(var(--i) * 60ms);
+				}
+				@keyframes qd-in {
+				    from { opacity: 0; transform: translateY(8px); }
+				    to   { opacity: 1; transform: none; }
+				}
+				.qd__row td { transition: background var(--speed); }
+				.qd__row:hover td { background: color-mix(in srgb, var(--tone) 4%, white); }
+				.qd__row.is-filled td { background: color-mix(in srgb, var(--tone) 6%, white); }
+
+				/* ===== Inputs ===== */
+				.qd__input {
+				    width: 80%;
+				    min-width: 70px;
+				    height: var(--qd-input-h);
+				    padding: 0 10px;
+				    font: inherit;
+				    color: var(--qd-text);
+				    background: #fff;
+				    border: 1px solid #cdd5e0;
+				    border-radius: 7px;
+				    outline: none;
+				    transition: border-color var(--speed), box-shadow var(--speed), background var(--speed);
+				}
+				.qd__input::placeholder { color: #a3adbb; }
+				.qd__input:hover { border-color: color-mix(in srgb, var(--tone) 55%, #cdd5e0); }
+				.qd__input:focus {
+				    border-color: var(--tone);
+				    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 18%, transparent);
+				}
+
+				.qd__input--ro {
+				    background: #eef1f6;
+				    color: #334155;
+				    font-weight: 600;
+				    text-align: center;
+				    cursor: default;
+				}
+				.qd__input--ro:focus { box-shadow: none; border-color: #cdd5e0; }
+
+				/* remove number spinners */
+				.qd__input[type="number"] { -moz-appearance: textfield; }
+				.qd__input[type="number"]::-webkit-outer-spin-button,
+				.qd__input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+				.qd__na {
+				    display: block;
+				    text-align: center;
+				    color: #b6bfcc;
+				}
+
+				/* ===== Column widths ===== */
+				.qd__table th:nth-child(2),  .qd__table td:nth-child(2)  { min-width: 140px; }
+				.qd__table th:nth-child(8),  .qd__table td:nth-child(8)  { min-width: 170px; }
+				.qd__table th:nth-child(9),  .qd__table td:nth-child(9)  { min-width: 170px; }
+
+				/* ===== Accessibility ===== */
+				@media (prefers-reduced-motion: reduce) {
+				    .qd__row, .qd__row * { animation: none !important; transition: none !important; }
+				}
+		
 
 
 
@@ -4103,31 +4592,31 @@ function Application() {
 
 
 
-						{showStep1Errors && (
-						    <div className="reg-validation-summary">
+                        {showStep1Errors && (
+                            <div className="reg-validation-summary">
 
-						        <div className="reg-validation-summary__header">
-						            <span className="reg-validation-summary__icon">!</span>
+                                <div className="reg-validation-summary__header">
+                                    <span className="reg-validation-summary__icon">!</span>
 
-						            <div>
-						                <h4>Please correct the following errors</h4>
-						                <p>
-						                    {step1ErrorList.length} validation error(s) found.
-						                    Please check the fields below.
-						                </p>
-						            </div>
-						        </div>
+                                    <div>
+                                        <h4>Please correct the following errors</h4>
+                                        <p>
+                                            {step1ErrorList.length} validation error(s) found.
+                                            Please check the fields below.
+                                        </p>
+                                    </div>
+                                </div>
 
-						        <ul className="reg-validation-summary__list">
-						            {step1ErrorList.map((error, index) => (
-						                <li key={index}>
-						                    <strong>{error.field}:</strong> {error.message}
-						                </li>
-						            ))}
-						        </ul>
+                                <ul className="reg-validation-summary__list">
+                                    {step1ErrorList.map((error, index) => (
+                                        <li key={index}>
+                                            <strong>{error.field}:</strong> {error.message}
+                                        </li>
+                                    ))}
+                                </ul>
 
-						    </div>
-						)}
+                            </div>
+                        )}
 
 
 
@@ -4169,27 +4658,234 @@ function Application() {
                         <section className="reg-panel">
 
                             <div className="reg-panel__head">
-                                <h3>Examination Details</h3>
+                                <h3>Type of Posts / Category of Posts</h3>
                             </div>
 
                             <div className="reg-panel__body">
-                                <div className="reg-alert reg-alert--ready">
-                                    Examination and qualification fields will be added here.
+                                <div className="pt">
+                                    <table className="pt__table">
+                                        <colgroup>
+                                            <col className="pt__col-cat" />
+                                            <col />
+                                            <col className="pt__col-ans" />
+                                        </colgroup>
+
+                                        <thead>
+                                            <tr>
+                                                <th>Category of Written Examination</th>
+                                                <th>Minimum Qualification Required</th>
+                                                <th>Eligible?</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {POST_CATEGORIES.map((group) =>
+                                                group.posts.map((post, i) => {
+                                                    const value = postAnswers[post.key];
+                                                    const isYes = value === "yes";
+                                                    const order = "ABCDEFG".indexOf(post.key);
+
+                                                    return (
+                                                        <tr
+                                                            key={post.key}
+                                                            style={{ "--i": order }}
+                                                            className={`pt__row pt-tone--${group.tone}${isYes ? " is-yes" : ""}${i === 0 ? " is-first" : ""}`}
+                                                        >
+                                                            {i === 0 && (
+                                                                <th scope="rowgroup" rowSpan={group.posts.length} className={`pt__cat pt-tone--${group.tone}`}>
+                                                                    <span>{group.category}</span>
+                                                                    {group.sub && <small>{group.sub}</small>}
+                                                                </th>
+                                                            )}
+
+                                                            <td className="pt__qual">
+                                                                <span className="pt__key">{post.key}</span>
+                                                                <span className="pt__text">
+                                                                    {post.label}
+                                                                    <abbr className="pt__req" title="Required">*</abbr>
+                                                                </span>
+                                                            </td>
+
+                                                            <td className="pt__ans">
+                                                                <div className="pt__seg" data-value={value} role="radiogroup" aria-label={`Option ${post.key}`}>
+                                                                    {["yes", "no"].map((val) => (
+                                                                        <label key={val} className="pt__opt">
+                                                                            <input
+                                                                                type="radio"
+                                                                                name={`post-${post.key}`}
+                                                                                checked={value === val}
+                                                                                onChange={() => handlePostChange(post.key, val)}
+                                                                            />
+                                                                            <span>{val === "yes" ? "Yes" : "No"}</span>
+                                                                        </label>
+                                                                    ))}
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+
+
+                        </section>
+						
+						< br />
+                        <section className="reg-panel">
+
+                            <div className="reg-panel__head">
+                                <h3>Qualification Details</h3>
+                            </div>
+
+                            <div className="reg-panel__body">
+                                <p className="qd__title">All degrees must be acquired from recognized University / Board</p>
+                                <p className="qd__note">
+                                    Please enter % of marks by calculating from GPA/CGPA formula, if marks are provided in the marks sheet as GPA/CGPA.
+                                </p>
+
+                                <div className="qd">
+                                    <table className="qd__table">
+                                        <thead>
+                                            <tr>
+                                                <th className="qd__sticky">Educational Qualification</th>
+                                                <th>Stream</th>
+                                                <th>Marks Obtained</th>
+                                                <th>Total Marks</th>
+                                                <th>% of Marks</th>
+                                                <th>Year of Passing</th>
+                                                <th>Roll No.</th>
+                                                <th>Name of School / Institute</th>
+                                                <th>Name of Board / University</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {QUAL_ROWS.map((row, idx) => {
+                                                const d = qualData[row.id];
+                                                const filled = d.marks || d.total || d.roll || d.school;
+
+                                                return (
+                                                    <tr
+                                                        key={row.id}
+                                                        style={{ "--i": idx }}
+                                                        className={`qd__row qd-tone--${row.tone}${filled ? " is-filled" : ""}`}
+                                                    >
+                                                        <th scope="row" className="qd__sticky qd__label">
+                                                            <span className="qd__dot" />
+                                                            {row.label}
+                                                        </th>
+
+                                                        <td>
+                                                            {row.stream.type === "select" && (
+                                                                <select
+                                                                    className="qd__input"
+                                                                    value={d.stream}
+                                                                    onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
+                                                                >
+                                                                    <option value="">Select</option>
+                                                                    {row.stream.options.map((o) => (
+                                                                        <option key={o} value={o}>{o}</option>
+                                                                    ))}
+                                                                </select>
+                                                            )}
+                                                            {row.stream.type === "text" && (
+                                                                <input
+                                                                    type="text"
+                                                                    className="qd__input"
+                                                                    placeholder="Qualification"
+                                                                    value={d.stream}
+                                                                    onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
+                                                                />
+                                                            )}
+                                                            {row.stream.type === "none" && <span className="qd__na">—</span>}
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                className="qd__input"
+                                                                value={d.marks}
+                                                                onChange={(e) => handleQualChange(row.id, "marks", e.target.value)}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                className="qd__input"
+                                                                value={d.total}
+                                                                onChange={(e) => handleQualChange(row.id, "total", e.target.value)}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                className="qd__input qd__input--ro"
+                                                                value={calcPercent(d.marks, d.total)}
+                                                                readOnly
+                                                                tabIndex={-1}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                inputMode="numeric"
+                                                                maxLength={4}
+                                                                placeholder="YYYY"
+                                                                className="qd__input"
+                                                                value={d.year}
+                                                                onChange={(e) => handleQualChange(row.id, "year", e.target.value.replace(/\D/g, ""))}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                className="qd__input"
+                                                                value={d.roll}
+                                                                onChange={(e) => handleQualChange(row.id, "roll", e.target.value)}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                className="qd__input"
+                                                                value={d.school}
+                                                                onChange={(e) => handleQualChange(row.id, "school", e.target.value)}
+                                                            />
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                className="qd__input"
+                                                                value={d.board}
+                                                                onChange={(e) => handleQualChange(row.id, "board", e.target.value)}
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
 
                         </section>
 
                         <div className="reg-stepnav">
-
-                            <button
-                                type="button"
-                                className="reg-btn"
-                                onClick={handleBack}
-                            >
+                            <button type="button" className="reg-btn" onClick={handleBack}>
                                 ← Back
                             </button>
-
                             <div className="reg-stepnav__end">
                                 <button
                                     type="button"
@@ -4199,7 +4895,6 @@ function Application() {
                                     Next →
                                 </button>
                             </div>
-
                         </div>
 
                     </section>
@@ -4235,16 +4930,16 @@ function Application() {
 
                                     <div className="document-card">
 
-									<div className="document-card__header">
-									    <div className="document-card__icon photo-icon">
-									        <FaCamera />
-									    </div>
+                                        <div className="document-card__header">
+                                            <div className="document-card__icon photo-icon">
+                                                <FaCamera />
+                                            </div>
 
-									    <div>
-									        <h4>Photograph</h4>
-									        <p>Upload your recent passport-size photo</p>
-									    </div>
-									</div>
+                                            <div>
+                                                <h4>Photograph</h4>
+                                                <p>Upload your recent passport-size photo</p>
+                                            </div>
+                                        </div>
 
                                         <div className="document-instructions">
                                             <div><i className="fa fa-check-circle"></i> Maximum size: 35 KB</div>
@@ -4318,16 +5013,16 @@ function Application() {
 
                                     <div className="document-card">
 
-									<div className="document-card__header">
-									    <div className="document-card__icon signature-icon">
-									        <FaSignature />
-									    </div>
+                                        <div className="document-card__header">
+                                            <div className="document-card__icon signature-icon">
+                                                <FaSignature />
+                                            </div>
 
-									    <div>
-									        <h4>Signature</h4>
-									        <p>Upload your scanned signature</p>
-									    </div>
-									</div>
+                                            <div>
+                                                <h4>Signature</h4>
+                                                <p>Upload your scanned signature</p>
+                                            </div>
+                                        </div>
 
                                         <div className="document-instructions">
                                             <div><i className="fa fa-check-circle"></i> Maximum size: 30 KB</div>
