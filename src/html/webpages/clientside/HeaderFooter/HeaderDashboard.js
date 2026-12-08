@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import API_BASE_URL from '../../../../apiConfig';
 
+
+
 /* ===================================================================
    CONTENT – edit these to change the menu without touching the JSX
 =================================================================== */
@@ -629,6 +631,52 @@ export default function SlrcDashboardHeader({
     const [large, setLarge] = useState(() => {
         try { return localStorage.getItem('slrc-text-lg') === '1'; } catch (e) { return false; }
     });
+	
+	const [loggedInCandidate, setLoggedInCandidate] = useState(candidate);
+	useEffect(() => {
+
+	    const fetchCandidateDetails = async () => {
+
+	        try {
+
+	            const token = sessionStorage.getItem("token");
+
+	            if (!token) {
+	                return;
+	            }
+
+	            const response = await fetch(
+	                `${API_BASE_URL}/api/application/profile`,
+	                {
+	                    method: "GET",
+	                    headers: {
+	                        "Authorization": `Bearer ${token}`,
+	                        "Content-Type": "application/json"
+	                    }
+	                }
+	            );
+
+	            if (!response.ok) {
+	                throw new Error("Failed to fetch candidate details");
+	            }
+
+	            const data = await response.json();
+
+	            setLoggedInCandidate({
+	                ...candidate,
+	                name: data.name || candidate.name,
+	                applicationNo: data.applicationNo || candidate.applicationNo
+	            });
+
+	        } catch (error) {
+	            console.error("Candidate details error:", error);
+	        }
+
+	    };
+
+	    fetchCandidateDetails();
+
+	}, []);
 
     // text size
     useEffect(() => {
@@ -670,7 +718,11 @@ export default function SlrcDashboardHeader({
             <IconSprite />
             <a className="skip-link" href="#main">Skip to main content</a>
 
-            <GovStrip large={large} setLarge={setLarge} candidate={candidate} />
+			<GovStrip
+			    large={large}
+			    setLarge={setLarge}
+			    candidate={loggedInCandidate}
+			/>
             <Masthead candidate={candidate} />
             <PrimaryNav active={active} onLogout={handleLogout} />
 			<NewsTicker />

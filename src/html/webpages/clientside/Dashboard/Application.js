@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import API_BASE_URL from '../../../../apiConfig';
-import { FaFilePdf } from "react-icons/fa";
+import { FaFilePdf , FaCamera , FaSignature   } from "react-icons/fa";
 
 function Application() {
     const [currentStep, setCurrentStep] = useState(1);
@@ -279,6 +279,46 @@ function Application() {
         window.open(pdfUrl, '_blank');
     };
 
+	const [showStep1Errors, setShowStep1Errors] = useState(false);
+	const step1ErrorList = [
+	    { field: "Applicant Full Name", message: fullNameError },
+	    { field: "Date of Birth", message: dobError },
+	    { field: "Gender", message: genderError },
+	    { field: "Father / Guardian Name", message: fatherGuardianError },
+	    { field: "Mother Name", message: motherNameError },
+	    { field: "Category", message: categoryError },
+	    { field: "Caste", message: casteError },
+	    { field: "Other Caste", message: otherCasteError },
+	    { field: "Nationality", message: nationalityError },
+	    { field: "Employment Exchange Number", message: employmentExchangeError },
+	    { field: "Religion", message: religionError },
+	    { field: "Other Religion", message: otherReligionError },
+	    { field: "Permanent Address 1", message: permanentAddress1Error },
+	    { field: "Permanent Address 2", message: permanentAddress2Error },
+	    { field: "Permanent Address 3", message: permanentAddress3Error },
+	    { field: "Permanent City", message: permanentCityError },
+	    { field: "Permanent Police Station", message: permanentPoliceStationError },
+	    { field: "Permanent PIN", message: permanentPinError },
+	    { field: "Permanent District", message: permanentDistrictError },
+	    { field: "Present Address 1", message: presentAddress1Error },
+	    { field: "Present Address 2", message: presentAddress2Error },
+	    { field: "Present Address 3", message: presentAddress3Error },
+	    { field: "Present City", message: presentCityError },
+	    { field: "Present Police Station", message: presentPoliceStationError },
+	    { field: "Present PIN", message: presentPinError },
+	    { field: "Present District", message: presentDistrictError },
+	    { field: "Martyr Family", message: martyrFamilyError },
+	    { field: "Martyr Supporting PDF", message: martyrFamilyFileError },
+	    { field: "Divyang", message: divyangError },
+	    { field: "Percentage of Disability", message: percentageError },
+	    { field: "Divyang Type", message: divyangTypeError },
+	    { field: "Ex-Serviceman", message: exServicemanError },
+	    { field: "Ex-Serviceman ID Card", message: exServicemanIdCardNoError },
+	    { field: "Ex-Serviceman Issuing District", message: exServicemanIssuingDistrictError },
+	    { field: "Mobile Number", message: mobileNumberError },
+	    { field: "Email ID", message: emailError }
+	].filter(error => error.message);
+	
     const handleNext = async () => {
 
         if (currentStep === 1) {
@@ -483,9 +523,11 @@ function Application() {
                 setEmailError('Please enter a valid Email Id.');
                 isValid = false;
             }
-            if (!isValid) {
-                return;
-            }
+			if (!isValid) {
+			    setShowStep1Errors(true);
+			    return;
+			}
+			setShowStep1Errors(false);
             const token = sessionStorage.getItem("token");
 
             if (!token) {
@@ -988,11 +1030,7 @@ function Application() {
             setPhotoPreview(`data:image/jpeg;base64,${result.photoBase64}`);
             setSignaturePreview(`data:image/jpeg;base64,${result.signatureBase64}`);
 
-            console.log("Application Number:", result.applicationNumber);
-            console.log("Photo Base64:", result.photoBase64);
-            console.log("Signature Base64:", result.signatureBase64);
-
-            console.log("Photograph and Signature fetched successfully.");
+            
 
         } catch (error) {
 
@@ -2635,6 +2673,57 @@ function Application() {
 				    cursor: not-allowed;
 				    opacity: 0.8;
 				}
+				.reg-validation-summary {
+				    margin: 20px 0;
+				    padding: 16px 20px;
+				    background: #fff5f5;
+				    border: 1px solid #f1bcbc;
+				    border-left: 4px solid #dc3545;
+				    border-radius: 7px;
+				}
+
+				.reg-validation-summary__header {
+				    display: flex;
+				    align-items: center;
+				    gap: 12px;
+				}
+
+				.reg-validation-summary__icon {
+				    width: 26px;
+				    height: 26px;
+				    min-width: 26px;
+				    display: flex;
+				    align-items: center;
+				    justify-content: center;
+				    background: #dc3545;
+				    color: white;
+				    border-radius: 50%;
+				    font-weight: bold;
+				}
+
+				.reg-validation-summary h4 {
+				    margin: 0 0 4px;
+				    color: #b42318;
+				    font-size: 15px;
+				}
+
+				.reg-validation-summary p {
+				    margin: 0;
+				    color: #7f1d1d;
+				    font-size: 13px;
+				}
+
+				.reg-validation-summary__list {
+				    margin: 14px 0 0;
+				    padding-left: 20px;
+				}
+
+				.reg-validation-summary__list li {
+				    color: #b42318;
+				    font-size: 13px;
+				    margin-bottom: 7px;
+				    line-height: 1.5;
+				}
 
 
 
@@ -4014,7 +4103,31 @@ function Application() {
 
 
 
+						{showStep1Errors && (
+						    <div className="reg-validation-summary">
 
+						        <div className="reg-validation-summary__header">
+						            <span className="reg-validation-summary__icon">!</span>
+
+						            <div>
+						                <h4>Please correct the following errors</h4>
+						                <p>
+						                    {step1ErrorList.length} validation error(s) found.
+						                    Please check the fields below.
+						                </p>
+						            </div>
+						        </div>
+
+						        <ul className="reg-validation-summary__list">
+						            {step1ErrorList.map((error, index) => (
+						                <li key={index}>
+						                    <strong>{error.field}:</strong> {error.message}
+						                </li>
+						            ))}
+						        </ul>
+
+						    </div>
+						)}
 
 
 
@@ -4122,15 +4235,16 @@ function Application() {
 
                                     <div className="document-card">
 
-                                        <div className="document-card__header">
-                                            <div className="document-card__icon photo-icon">
-                                                <i className="fa fa-user"></i>
-                                            </div>
-                                            <div>
-                                                <h4>Photograph</h4>
-                                                <p>Upload your recent passport-size photo</p>
-                                            </div>
-                                        </div>
+									<div className="document-card__header">
+									    <div className="document-card__icon photo-icon">
+									        <FaCamera />
+									    </div>
+
+									    <div>
+									        <h4>Photograph</h4>
+									        <p>Upload your recent passport-size photo</p>
+									    </div>
+									</div>
 
                                         <div className="document-instructions">
                                             <div><i className="fa fa-check-circle"></i> Maximum size: 35 KB</div>
@@ -4204,15 +4318,16 @@ function Application() {
 
                                     <div className="document-card">
 
-                                        <div className="document-card__header">
-                                            <div className="document-card__icon signature-icon">
-                                                <i className="fa fa-pencil"></i>
-                                            </div>
-                                            <div>
-                                                <h4>Signature</h4>
-                                                <p>Upload your scanned signature</p>
-                                            </div>
-                                        </div>
+									<div className="document-card__header">
+									    <div className="document-card__icon signature-icon">
+									        <FaSignature />
+									    </div>
+
+									    <div>
+									        <h4>Signature</h4>
+									        <p>Upload your scanned signature</p>
+									    </div>
+									</div>
 
                                         <div className="document-instructions">
                                             <div><i className="fa fa-check-circle"></i> Maximum size: 30 KB</div>

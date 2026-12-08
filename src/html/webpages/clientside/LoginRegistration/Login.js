@@ -749,7 +749,7 @@ function Login({ serverError = '', onLogin, action = '' }) {
                                             <div className="field__top">
                                                 <label htmlFor="password">Password</label>
                                                 {/* TODO: put the real "Forgot password?" URL here */}
-                                                <a className="forgot" href="/forgot-password">Forgot password?</a>
+                                                <a className="forgot" href="/slrc/forgot-password">Forgot password?</a>
                                             </div>
                                             <div className="field__control">
                                                 <input
