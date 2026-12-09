@@ -319,6 +319,96 @@ function Application() {
         { field: "Email ID", message: emailError }
     ].filter(error => error.message);
 
+
+    const [qualErrors, setQualErrors] = useState({});
+
+    const validateRequiredQualifications = () => {
+        let errors = {};
+        let isValid = true;
+        console.log("Post Category Answers:", postAnswers);
+        console.log("Qualification Details:", qualData);
+        console.log("Post Answers:", postAnswers);
+        console.log("Bachelor's Degree:", postAnswers.A);
+        console.log("Qualification IDs:", QUAL_ROWS.map(row => row.id));
+
+        // Always mandatory
+        const requiredQualifications = [
+            { id: "hslc", label: "HSLC" },
+            { id: "hsslc", label: "HSSLC" }
+        ];
+
+        // Conditional mandatory qualifications
+        if (postAnswers.A === "yes" || postAnswers.B === "yes" || postAnswers.C === "yes" || postAnswers.D === "yes") {
+            requiredQualifications.push({
+                id: "grad",
+                label: "Graduate Degree"
+            });
+        }
+
+        // Category I - Diploma
+        if (postAnswers.B === "yes" || postAnswers.C === "yes" || postAnswers.D === "yes") {
+            requiredQualifications.push({
+                id: "dipcs",
+                label: "Diploma"
+            });
+        }
+
+        // Add B-G conditions here using their respective qualification IDs.
+
+        requiredQualifications.forEach(item => {
+            const d = qualData[item.id];
+            errors[item.id] = {};
+
+
+			const row = QUAL_ROWS.find(r => r.id === item.id);
+
+			if (row && row.stream.type !== "none" && (!d || !d.stream || !d.stream.trim())) {
+			    errors[item.id].stream = "Please select stream / qualification.";
+			    isValid = false;
+			}
+
+            if (!d || !d.marks) {
+                errors[item.id].marks = "Please enter marks obtained.";
+                isValid = false;
+            }
+
+            if (!d || !d.total) {
+                errors[item.id].total = "Please enter total marks.";
+                isValid = false;
+            }
+
+            if (d && d.marks && d.total &&
+                Number(d.marks) > Number(d.total)) {
+                errors[item.id].marks = "Marks cannot exceed total marks.";
+                isValid = false;
+            }
+
+            if (!d || !d.year || !/^\d{4}$/.test(d.year)) {
+                errors[item.id].year = "Please enter a valid passing year.";
+                isValid = false;
+            }
+
+            if (!d || !d.roll || !d.roll.trim()) {
+                errors[item.id].roll = "Please enter roll number.";
+                isValid = false;
+            }
+
+            if (!d || !d.school || !d.school.trim()) {
+                errors[item.id].school = "Please enter school / institute name.";
+                isValid = false;
+            }
+
+            if (!d || !d.board || !d.board.trim()) {
+                errors[item.id].board = "Please enter board / university name.";
+                isValid = false;
+            }
+        });
+
+        setQualErrors(errors);
+        return isValid;
+    };
+
+
     const handleNext = async () => {
 
         if (currentStep === 1) {
@@ -650,6 +740,15 @@ function Application() {
         if (currentStep < 3) {
 
             if (currentStep === 2) {
+
+                console.log("Post Category Answers:", postAnswers);
+                console.log("Qualification Details:", qualData);
+                if (!validateRequiredQualifications()) {
+                    return;
+                }
+				console.log("Validation passed. Calling fetchPhotoSignature...");
+
+
                 await fetchPhotoSignature();
             }
             setCurrentStep(currentStep + 1);
@@ -1091,7 +1190,7 @@ function Application() {
         { id: "hsslc", label: "HSSLC or equivalent examination passed", tone: "info", stream: { type: "select", options: ["Arts", "Science", "Commerce", "Vocational", "Other"] } },
         { id: "grad", label: "Graduate degree", tone: "success", stream: { type: "select", options: ["BA", "BSc", "BCom", "BCA", "BE / BTech", "Other"] } },
         { id: "dipcs", label: "Diploma in Computer Science", tone: "success", stream: { type: "select", options: ["DCA", "PGDCA", "Diploma (CS)", "Other"] } },
-        { id: "degcs", label: "Degree in computer science", tone: "success", stream: { type: "select", options: ["BCA", "BSc (CS)", "BE / BTech (CS)", "MCA", "Other"] } },
+        /*{ id: "degcs", label: "Degree in computer science", tone: "success", stream: { type: "select", options: ["BCA", "BSc (CS)", "BE / BTech (CS)", "MCA", "Other"] } },*/
         { id: "other1", label: "Other higher qualification, if any, professional qualification etc", tone: "accent", stream: { type: "text" } },
         { id: "other2", label: "Other higher qualification, if any, professional qualification etc", tone: "accent", stream: { type: "text" } },
     ];
@@ -1112,8 +1211,23 @@ function Application() {
         Object.fromEntries(QUAL_ROWS.map((r) => [r.id, { ...QUAL_EMPTY }]))
     );
 
-    const handleQualChange = (id, field, value) =>
-        setQualData((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+    const handleQualChange = (id, field, value) => {
+        setQualData(prev => ({
+            ...prev,
+            [id]: {
+                ...prev[id],
+                [field]: value
+            }
+        }));
+
+        setQualErrors(prev => ({
+            ...prev,
+            [id]: {
+                ...prev[id],
+                [field]: ""
+            }
+        }));
+    };
 
     return (
         <>
@@ -3214,6 +3328,27 @@ function Application() {
 				@media (prefers-reduced-motion: reduce) {
 				    .qd__row, .qd__row * { animation: none !important; transition: none !important; }
 				}
+
+				.qd__input--error {
+				    border: 1px solid #dc3545 !important;
+				    background-color: #fffafa;
+				}
+
+				.qd__input--error:focus {
+				    border-color: #dc3545 !important;
+				    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.10);
+				    outline: none;
+				}
+
+				.qd__error {
+				    color: #dc3545;
+				    font-size: 10px;
+				    line-height: 1.4;
+				    margin-top: 4px;
+				    font-weight: 500;
+				    min-width: 90px;
+				}
+
 		
 
 
@@ -4733,8 +4868,8 @@ function Application() {
 
 
                         </section>
-						
-						< br />
+
+                        < br />
                         <section className="reg-panel">
 
                             <div className="reg-panel__head">
@@ -4781,47 +4916,72 @@ function Application() {
 
                                                         <td>
                                                             {row.stream.type === "select" && (
-                                                                <select
-                                                                    className="qd__input"
-                                                                    value={d.stream}
-                                                                    onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
-                                                                >
-                                                                    <option value="">Select</option>
-                                                                    {row.stream.options.map((o) => (
-                                                                        <option key={o} value={o}>{o}</option>
-                                                                    ))}
-                                                                </select>
-                                                            )}
-                                                            {row.stream.type === "text" && (
-                                                                <input
-                                                                    type="text"
-                                                                    className="qd__input"
-                                                                    placeholder="Qualification"
-                                                                    value={d.stream}
-                                                                    onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
-                                                                />
-                                                            )}
-                                                            {row.stream.type === "none" && <span className="qd__na">—</span>}
-                                                        </td>
+                                                                <>
+                                                                    <select
+                                                                        className={`qd__input ${qualErrors[row.id]?.stream ? "qd__input--error" : ""}`}
+                                                                        value={d.stream}
+                                                                        onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
+                                                                    >
+                                                                        <option value="">Select</option>
+                                                                        {row.stream.options.map((o) => (
+                                                                            <option key={o} value={o}>{o}</option>
+                                                                        ))}
+                                                                    </select>
 
+                                                                    {qualErrors[row.id]?.stream && (
+                                                                        <div className="qd__error">
+                                                                            {qualErrors[row.id].stream}
+                                                                        </div>
+                                                                    )}
+                                                                </>
+                                                            )}
+
+                                                            {row.stream.type === "text" && (
+                                                                <>
+                                                                    <input
+                                                                        type="text"
+                                                                        className={`qd__input ${qualErrors[row.id]?.stream ? "qd__input--error" : ""}`}
+                                                                        placeholder="Qualification"
+                                                                        value={d.stream}
+                                                                        onChange={(e) => handleQualChange(row.id, "stream", e.target.value)}
+                                                                    />
+
+                                                                    {qualErrors[row.id]?.stream && (
+                                                                        <div className="qd__error">
+                                                                            {qualErrors[row.id].stream}
+                                                                        </div>
+                                                                    )}
+                                                                </>
+                                                            )}
+
+                                                            {row.stream.type === "none" && (
+                                                                <span className="qd__na">—</span>
+                                                            )}
+                                                        </td>
                                                         <td>
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.marks ? "qd__input--error" : ""}`}
                                                                 value={d.marks}
                                                                 onChange={(e) => handleQualChange(row.id, "marks", e.target.value)}
                                                             />
+                                                            {qualErrors[row.id]?.marks && (
+                                                                <div className="qd__error">{qualErrors[row.id].marks}</div>
+                                                            )}
                                                         </td>
 
                                                         <td>
                                                             <input
                                                                 type="number"
                                                                 min="0"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.total ? "qd__input--error" : ""}`}
                                                                 value={d.total}
                                                                 onChange={(e) => handleQualChange(row.id, "total", e.target.value)}
                                                             />
+                                                            {qualErrors[row.id]?.total && (
+                                                                <div className="qd__error">{qualErrors[row.id].total}</div>
+                                                            )}
                                                         </td>
 
                                                         <td>
@@ -4840,37 +5000,49 @@ function Application() {
                                                                 inputMode="numeric"
                                                                 maxLength={4}
                                                                 placeholder="YYYY"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.year ? "qd__input--error" : ""}`}
                                                                 value={d.year}
                                                                 onChange={(e) => handleQualChange(row.id, "year", e.target.value.replace(/\D/g, ""))}
                                                             />
+                                                            {qualErrors[row.id]?.year && (
+                                                                <div className="qd__error">{qualErrors[row.id].year}</div>
+                                                            )}
                                                         </td>
 
                                                         <td>
                                                             <input
                                                                 type="text"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.roll ? "qd__input--error" : ""}`}
                                                                 value={d.roll}
                                                                 onChange={(e) => handleQualChange(row.id, "roll", e.target.value)}
                                                             />
+                                                            {qualErrors[row.id]?.roll && (
+                                                                <div className="qd__error">{qualErrors[row.id].roll}</div>
+                                                            )}
                                                         </td>
 
                                                         <td>
                                                             <input
                                                                 type="text"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.school ? "qd__input--error" : ""}`}
                                                                 value={d.school}
                                                                 onChange={(e) => handleQualChange(row.id, "school", e.target.value)}
                                                             />
+                                                            {qualErrors[row.id]?.school && (
+                                                                <div className="qd__error">{qualErrors[row.id].school}</div>
+                                                            )}
                                                         </td>
 
                                                         <td>
                                                             <input
                                                                 type="text"
-                                                                className="qd__input"
+                                                                className={`qd__input ${qualErrors[row.id]?.board ? "qd__input--error" : ""}`}
                                                                 value={d.board}
                                                                 onChange={(e) => handleQualChange(row.id, "board", e.target.value)}
                                                             />
+                                                            {qualErrors[row.id]?.board && (
+                                                                <div className="qd__error">{qualErrors[row.id].board}</div>
+                                                            )}
                                                         </td>
                                                     </tr>
                                                 );
