@@ -323,111 +323,111 @@ function Application() {
     const [qualErrors, setQualErrors] = useState({});
 
 
-	const validateRequiredQualifications = () => {
-	    let errors = {};
-	    let isValid = true;
+    const validateRequiredQualifications = () => {
+        let errors = {};
+        let isValid = true;
 
-	    const requiredQualifications = [
-	        { id: "hslc", label: "HSLC" },
-	        { id: "hsslc", label: "HSSLC" }
-	    ];
+        const requiredQualifications = [
+            { id: "hslc", label: "HSLC" },
+            { id: "hsslc", label: "HSSLC" }
+        ];
 
-	    if (
-	        postAnswers.A === "yes" ||
-	        postAnswers.B === "yes" ||
-	        postAnswers.C === "yes" ||
-	        postAnswers.D === "yes"
-	    ) {
-	        requiredQualifications.push({
-	            id: "grad",
-	            label: "Graduate Degree"
-	        });
-	    }
+        if (
+            postAnswers.A === "yes" ||
+            postAnswers.B === "yes" ||
+            postAnswers.C === "yes" ||
+            postAnswers.D === "yes"
+        ) {
+            requiredQualifications.push({
+                id: "grad",
+                label: "Graduate Degree"
+            });
+        }
 
-	    if (
-	        postAnswers.B === "yes" ||
-	        postAnswers.C === "yes" ||
-	        postAnswers.D === "yes"
-	    ) {
-	        requiredQualifications.push({
-	            id: "dipcs",
-	            label: "Diploma"
-	        });
-	    }
+        if (
+            postAnswers.B === "yes" ||
+            postAnswers.C === "yes" ||
+            postAnswers.D === "yes"
+        ) {
+            requiredQualifications.push({
+                id: "dipcs",
+                label: "Diploma"
+            });
+        }
 
-	    requiredQualifications.forEach(item => {
-	        const d = qualData[item.id];
-	        const row = QUAL_ROWS.find(r => r.id === item.id);
+        requiredQualifications.forEach(item => {
+            const d = qualData[item.id];
+            const row = QUAL_ROWS.find(r => r.id === item.id);
 
-	        errors[item.id] = {};
+            errors[item.id] = {};
 
-	        if (
-	            row &&
-	            row.stream.type !== "none" &&
-	            (!d || !d.stream || !d.stream.trim())
-	        ) {
-	            errors[item.id].stream = "Please select stream / qualification.";
-	            isValid = false;
-	        }
+            if (
+                row &&
+                row.stream.type !== "none" &&
+                (!d || !d.stream || !d.stream.trim())
+            ) {
+                errors[item.id].stream = "Please select stream / qualification.";
+                isValid = false;
+            }
 
-	        if (!d || !d.marks) {
-	            errors[item.id].marks = "Please enter marks obtained.";
-	            isValid = false;
-	        }
+            if (!d || !d.marks) {
+                errors[item.id].marks = "Please enter marks obtained.";
+                isValid = false;
+            }
 
-	        if (!d || !d.total) {
-	            errors[item.id].total = "Please enter total marks.";
-	            isValid = false;
-	        }
+            if (!d || !d.total) {
+                errors[item.id].total = "Please enter total marks.";
+                isValid = false;
+            }
 
-	        if (d && d.marks && d.total &&
-	            Number(d.marks) > Number(d.total)) {
-	            errors[item.id].marks = "Marks cannot exceed total marks.";
-	            isValid = false;
-	        }
+            if (d && d.marks && d.total &&
+                Number(d.marks) > Number(d.total)) {
+                errors[item.id].marks = "Marks cannot exceed total marks.";
+                isValid = false;
+            }
 
-	        if (!d || !d.year || !/^\d{4}$/.test(d.year)) {
-	            errors[item.id].year = "Please enter a valid passing year.";
-	            isValid = false;
-	        }
+            if (!d || !d.year || !/^\d{4}$/.test(d.year)) {
+                errors[item.id].year = "Please enter a valid passing year.";
+                isValid = false;
+            }
 
-			if (!d) {
-			    errors[item.id].roll = "Please enter Roll No.";
-			    isValid = false;
+            if (!d) {
+                errors[item.id].roll = "Please enter Roll No.";
+                isValid = false;
 
-			} else if (d.rollFormat === "FORMAT-1") {
+            } else if (d.rollFormat === "FORMAT-1") {
 
-			    if (!d.roll || !d.roll.trim() || !d.no || !d.no.trim()) {
-			        errors[item.id].roll = "Please enter Roll and No.";
-			        isValid = false;
-			    }
+                if (!d.roll || !d.roll.trim() || !d.no || !d.no.trim()) {
+                    errors[item.id].roll = "Please enter Roll and No.";
+                    isValid = false;
+                }
 
-			} else if (d.rollFormat === "FORMAT-2") {
+            } else if (d.rollFormat === "FORMAT-2") {
 
-			    if (!d.rollNumber || !d.rollNumber.trim()) {
-			        errors[item.id].roll = "Please enter Roll No.";
-			        isValid = false;
-			    }
+                if (!d.rollNumber || !d.rollNumber.trim()) {
+                    errors[item.id].roll = "Please enter Roll No.";
+                    isValid = false;
+                }
 
-			} else {
-			    errors[item.id].roll = "Please select Roll No. format.";
-			    isValid = false;
-			}
+            } else {
+                errors[item.id].roll = "Please select Roll No. format.";
+                isValid = false;
+            }
 
-	        if (!d || !d.school || !d.school.trim()) {
-	            errors[item.id].school = "Please enter school / institute name.";
-	            isValid = false;
-	        }
+            if (!d || !d.school || !d.school.trim()) {
+                errors[item.id].school = "Please enter school / institute name.";
+                isValid = false;
+            }
 
-	        if (!d || !d.board || !d.board.trim()) {
-	            errors[item.id].board = "Please enter board / university name.";
-	            isValid = false;
-	        }
-	    });
+            if (!d || !d.board || !d.board.trim()) {
+                errors[item.id].board = "Please enter board / university name.";
+                isValid = false;
+            }
+        });
 
-	    setQualErrors(errors);
-	    return isValid;
-	};
+        setQualErrors(errors);
+        return isValid;
+    };
 
 
     const handleNext = async () => {
@@ -759,94 +759,132 @@ function Application() {
         }
 
 
-		if (currentStep < 3) {
+        if (currentStep < 3) {
 
-		    if (currentStep === 2) {
+            if (currentStep === 2) {
 
-		        console.log("Post Category Answers:", postAnswers);
-		        console.log("Qualification Details:", qualData);
+                console.log("Post Category Answers:", postAnswers);
+                console.log("Qualification Details:", qualData);
 
-		        if (!validateRequiredQualifications()) {
-		            return;
-		        }
+                if (!validateRequiredQualifications()) {
+                    return;
+                }
 
-		        const saved = await saveQualificationDetails();
+                const saved = await saveQualificationDetails();
 
-		        if (!saved) {
-		            return;
-		        }
+                if (!saved) {
+                    return;
+                }
 
-		        console.log("Qualification details saved. Calling fetchPhotoSignature...");
+                console.log("Qualification details saved. Calling fetchPhotoSignature...");
 
-		        await fetchPhotoSignature();
-		    }
+                await fetchPhotoSignature();
+            }
 
-		    setCurrentStep(currentStep + 1);
+            setCurrentStep(currentStep + 1);
 
-		    window.scrollTo({ top: 0, behavior: 'smooth' });
-		}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
     };
-	
 
-	const saveQualificationDetails = async () => {
-	    try {
-	        const token = sessionStorage.getItem("token");
 
-	        const updatedQualData = {};
+    const saveQualificationDetails = async () => {
+        try {
+            const token = sessionStorage.getItem("token");
 
-	        Object.keys(qualData).forEach((key) => {
-	            updatedQualData[key] = {
-	                ...qualData[key],
-	                per: calcPercent(
-	                    qualData[key].marks,
-	                    qualData[key].total
-	                )
-	            };
-	        });
+            const updatedQualData = {};
 
-	        const response = await fetch(
-	            `${API_BASE_URL}/api/application/save-qualification-details`,
-	            {
-	                method: "POST",
-	                headers: {
-	                    "Content-Type": "application/json",
-	                    "Authorization": `Bearer ${token}`
-	                },
-	                body: JSON.stringify({
-	                    postAnswers: postAnswers,
-	                    qualData: updatedQualData
-	                })
-	            }
-	        );
+            Object.keys(qualData).forEach((key) => {
+                updatedQualData[key] = {
+                    ...qualData[key],
+                    per: calcPercent(
+                        qualData[key].marks,
+                        qualData[key].total
+                    )
+                };
+            });
 
-	        const data = await response.json();
-	        console.log("Backend Response:", data);
+            const response = await fetch(
+                `${API_BASE_URL}/api/application/save-qualification-details`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        postAnswers: postAnswers,
+                        qualData: updatedQualData
+                    })
+                }
+            );
 
-	        if (response.ok && data.success) {
-	            return true;
-	        }
+            const data = await response.json();
+            console.log("Backend Response:", data);
 
-	        alert(
-	            data.message || "Unable to save qualification details.",
-	            "error"
-	        );
+            if (response.ok && data.success) {
+                return true;
+            }
 
-	        return false;
+            alert(
+                data.message || "Unable to save qualification details.",
+                "error"
+            );
 
-	    } catch (error) {
-	        console.error("Save Qualification Error:", error);
-	        alert("Something went wrong while saving qualification details.", "error");
-	        return false;
-	    }
-	};
+            return false;
 
+        } catch (error) {
+            console.error("Save Qualification Error:", error);
+            alert("Something went wrong while saving qualification details.", "error");
+            return false;
+        }
+    };
+
+
+    const fetchQualificationDetails = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/application/get-qualification-details`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${sessionStorage.getItem("token")}`
+                }
+            });
+
+            const data = await response.json();
+
+            console.log("Qualification Details Response:", data);
+
+            if (response.ok && data.success) {
+				setPostAnswers(
+				       data.postAnswers || Object.fromEntries(
+				           "ABCDEFG".split("").map((k) => [k, "NO"])
+				       )
+				   );
+                setQualData(data.qualData);
+                console.log("Qualification Data Set Successfully:", data.qualData);
+            } else {
+                console.log("Qualification Details:", data.message);
+            }
+
+        } catch (error) {
+            console.error("Error fetching qualification details:", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchQualificationDetails();
+    }, []);
 
 
     const handleBack = () => {
         if (currentStep > 1) {
             if (currentStep === 2) {
                 fetchWebmasterInfo();
+            }
+
+            if (currentStep === 2) {
+                fetchQualificationDetails();
             }
 
             if (currentStep === 3) {
@@ -4928,7 +4966,7 @@ function Application() {
                                             {POST_CATEGORIES.map((group) =>
                                                 group.posts.map((post, i) => {
                                                     const value = postAnswers[post.key];
-                                                    const isYes = value === "yes";
+                                                    const isYes = value.toLowerCase() === "yes";
                                                     const order = "ABCDEFG".indexOf(post.key);
 
                                                     return (
@@ -4953,14 +4991,14 @@ function Application() {
                                                             </td>
 
                                                             <td className="pt__ans">
-                                                                <div className="pt__seg" data-value={value} role="radiogroup" aria-label={`Option ${post.key}`}>
+                                                                <div className="pt__seg" data-value={value.toLowerCase()} role="radiogroup" aria-label={`Option ${post.key}`}>
                                                                     {["yes", "no"].map((val) => (
                                                                         <label key={val} className="pt__opt">
                                                                             <input
                                                                                 type="radio"
                                                                                 name={`post-${post.key}`}
-                                                                                checked={value === val}
-                                                                                onChange={() => handlePostChange(post.key, val)}
+                                                                                checked={value.toLowerCase() === val}
+                                                                                onChange={() => handlePostChange(post.key, val.toUpperCase())}
                                                                             />
                                                                             <span>{val === "yes" ? "Yes" : "No"}</span>
                                                                         </label>
@@ -5120,79 +5158,79 @@ function Application() {
                                                             )}
                                                         </td>
 
-														<td>
-														    <div className="qd__roll-format">
-														        <label>
-																<input
-																    type="radio"
-																    name={`rollFormat-${row.id}`}
-																    value="FORMAT-1"
-																    checked={d.rollFormat === "FORMAT-1"}
-																    onChange={() => {
-																        handleQualChange(row.id, "rollFormat", "FORMAT-1");
-																        handleQualChange(row.id, "rollNumber", "");
-																    }}
-																/>
-														            Format-1 (AHSEC etc.)
-														        </label>
+                                                        <td>
+                                                            <div className="qd__roll-format">
+                                                                <label>
+                                                                    <input
+                                                                        type="radio"
+                                                                        name={`rollFormat-${row.id}`}
+                                                                        value="FORMAT-1"
+                                                                        checked={d.rollFormat === "FORMAT-1"}
+                                                                        onChange={() => {
+                                                                            handleQualChange(row.id, "rollFormat", "FORMAT-1");
+                                                                            handleQualChange(row.id, "rollNumber", "");
+                                                                        }}
+                                                                    />
+                                                                    Format-1 (AHSEC etc.)
+                                                                </label>
 
-														        <label>
-																<input
-																    type="radio"
-																    name={`rollFormat-${row.id}`}
-																    value="FORMAT-2"
-																    checked={d.rollFormat === "FORMAT-2"}
-																    onChange={() => {
-																        handleQualChange(row.id, "rollFormat", "FORMAT-2");
-																        handleQualChange(row.id, "roll", "");
-																        handleQualChange(row.id, "no", "");
-																    }}
-																/>
-														            Format-2
-														        </label>
-														    </div>
+                                                                <label>
+                                                                    <input
+                                                                        type="radio"
+                                                                        name={`rollFormat-${row.id}`}
+                                                                        value="FORMAT-2"
+                                                                        checked={d.rollFormat === "FORMAT-2"}
+                                                                        onChange={() => {
+                                                                            handleQualChange(row.id, "rollFormat", "FORMAT-2");
+                                                                            handleQualChange(row.id, "roll", "");
+                                                                            handleQualChange(row.id, "no", "");
+                                                                        }}
+                                                                    />
+                                                                    Format-2
+                                                                </label>
+                                                            </div>
 
-														    {d.rollFormat === "FORMAT-1" && (
-														        <div className="qd__roll-inputs">
-																<input
-																    type="text"
-																    className="qd__input"
-																    placeholder="Roll"
-																    value={d.roll}
-																    onChange={(e) =>
-																        handleQualChange(row.id, "roll", e.target.value)
-																    }
-																/>
+                                                            {d.rollFormat === "FORMAT-1" && (
+                                                                <div className="qd__roll-inputs">
+                                                                    <input
+                                                                        type="text"
+                                                                        className="qd__input"
+                                                                        placeholder="Roll"
+                                                                        value={d.roll}
+                                                                        onChange={(e) =>
+                                                                            handleQualChange(row.id, "roll", e.target.value)
+                                                                        }
+                                                                    />
 
-																<input
-																    type="text"
-																    className="qd__input"
-																    placeholder="No"
-																    value={d.no}
-																    onChange={(e) =>
-																        handleQualChange(row.id, "no", e.target.value)
-																    }
-																/>
-														        </div>
-														    )}
+                                                                    <input
+                                                                        type="text"
+                                                                        className="qd__input"
+                                                                        placeholder="No"
+                                                                        value={d.no}
+                                                                        onChange={(e) =>
+                                                                            handleQualChange(row.id, "no", e.target.value)
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            )}
 
-														    {d.rollFormat === "FORMAT-2" && (
-																<input
-																    type="text"
-																    className="qd__input"
-																    placeholder="Roll No"
-																    value={d.rollNumber}
-																    onChange={(e) =>
-																        handleQualChange(row.id, "rollNumber", e.target.value)
-																    }
-																/>
-														    )}
-															{qualErrors[row.id]?.roll && (
-															    <div className="qd__error">
-															        {qualErrors[row.id].roll}
-															    </div>
-															)}
-														</td>
+                                                            {d.rollFormat === "FORMAT-2" && (
+                                                                <input
+                                                                    type="text"
+                                                                    className="qd__input"
+                                                                    placeholder="Roll No"
+                                                                    value={d.rollNumber}
+                                                                    onChange={(e) =>
+                                                                        handleQualChange(row.id, "rollNumber", e.target.value)
+                                                                    }
+                                                                />
+                                                            )}
+                                                            {qualErrors[row.id]?.roll && (
+                                                                <div className="qd__error">
+                                                                    {qualErrors[row.id].roll}
+                                                                </div>
+                                                            )}
+                                                        </td>
 
                                                         <td>
                                                             <input
