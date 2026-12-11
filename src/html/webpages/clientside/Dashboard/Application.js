@@ -38,6 +38,10 @@ function Application() {
     const [divyangType, setDivyangType] = useState('');
     const [percentageError, setPercentageError] = useState('');
     const [divyangTypeError, setDivyangTypeError] = useState('');
+    const [divyangIdCardNo, setDivyangIdCardNo] = useState('');
+    const [divyangIdCardNoError, setDivyangIdCardNoError] = useState('');
+    const [divyangIssuingDistrict, setDivyangIssuingDistrict] = useState('');
+    const [divyangIssuingDistrictError, setDivyangIssuingDistrictError] = useState('');
     const [exServiceman, setExServiceman] = useState('');
     const [exServicemanError, setExServicemanError] = useState('');
     const [exServicemanIdCardNo, setExServicemanIdCardNo] = useState('');
@@ -229,7 +233,10 @@ function Application() {
                 setPresentPoliceStation(data.presentPoliceStation || '');
                 setPresentPin(data.presentPin || '');
                 setPresentDistrict(data.presentDistrict || '');
-
+				setIsPresentAddressDifferent(
+				    data.isPresentAddressDifferent === true ||
+				    data.isPresentAddressDifferent === "true"
+				);
                 setMobileNumber(data.mobileNumber || '');
                 setEmail(data.email || '');
 
@@ -239,6 +246,8 @@ function Application() {
                 setDivyang(data.divyang || '');
                 setPercentageOfDisability(data.divyang_percentage || '');
                 setDivyangType(data.divyang_type || '');
+				setDivyangIdCardNo(data.divyang_id_card_no || '');
+				setDivyangIssuingDistrict(data.divyang_issuing_district || '');
                 setEmploymentExchangeNumber(data.employmentExchangeNumber || '');
                 setExServiceman(data.exServiceman || '');
                 setExServicemanIdCardNo(data.exServicemanIdCardNo || '');
@@ -312,6 +321,8 @@ function Application() {
         { field: "Divyang", message: divyangError },
         { field: "Percentage of Disability", message: percentageError },
         { field: "Divyang Type", message: divyangTypeError },
+		{ field: "Divyang ID Card No.", message: divyangIdCardNoError },
+		{ field: "Divyang ID Card Issuing District", message: divyangIssuingDistrictError },
         { field: "Ex-Serviceman", message: exServicemanError },
         { field: "Ex-Serviceman ID Card", message: exServicemanIdCardNoError },
         { field: "Ex-Serviceman Issuing District", message: exServicemanIssuingDistrictError },
@@ -521,6 +532,16 @@ function Application() {
                     setDivyangTypeError('Please select Divyang Type');
                     isValid = false;
                 }
+
+                if (!divyangIdCardNo.trim()) {
+                    setDivyangIdCardNoError('Please enter Divyang ID Card Number');
+                    isValid = false;
+                }
+
+                if (!divyangIssuingDistrict.trim()) {
+                    setDivyangIssuingDistrictError('Please enter Divyang ID Card Issuing District');
+                    isValid = false;
+                }
             }
 
             if (!exServiceman) {
@@ -647,7 +668,7 @@ function Application() {
             }
 
             console.log("called submit api");
-            if (!isPresentAddressDifferent) {
+            /*if (!isPresentAddressDifferent) {
                 setPresentAddress1(permanentAddress1);
                 setPresentAddress2(permanentAddress2);
                 setPresentAddress3(permanentAddress3);
@@ -655,7 +676,7 @@ function Application() {
                 setPresentPoliceStation(permanentPoliceStation);
                 setPresentPin(permanentPin);
                 setPresentDistrict(permanentDistrict);
-            }
+            }*/
             const applicationData = {
                 fullName: fullName,
                 dob: dob,
@@ -677,6 +698,8 @@ function Application() {
                 divyang: divyang,
                 percentageOfDisability: divyang === "YES" ? percentageOfDisability : "",
                 divyangType: divyang === "YES" ? divyangType : "",
+				divyangIdCardNo: divyang === "YES" ? divyangIdCardNo : "",
+				divyangIssuingDistrict: divyang === "YES" ? divyangIssuingDistrict : "",
                 exServiceman: exServiceman,
                 exServicemanIdCardNo: exServiceman === "YES"
                     ? exServicemanIdCardNo
@@ -856,11 +879,11 @@ function Application() {
             console.log("Qualification Details Response:", data);
 
             if (response.ok && data.success) {
-				setPostAnswers(
-				       data.postAnswers || Object.fromEntries(
-				           "ABCDEFG".split("").map((k) => [k, "NO"])
-				       )
-				   );
+                setPostAnswers(
+                    data.postAnswers || Object.fromEntries(
+                        "ABCDEFG".split("").map((k) => [k, "NO"])
+                    )
+                );
                 setQualData(data.qualData);
                 console.log("Qualification Data Set Successfully:", data.qualData);
             } else {
@@ -4177,19 +4200,29 @@ function Application() {
                                 </div>
 
                                 {/* Present Address Checkbox */}
-                                <div className="reg-address-toggle">
+								<div className="reg-address-toggle">
+								    <label>
+								        <input
+								            type="checkbox"
+								            checked={isPresentAddressDifferent}
+								            onChange={(e) => {
+								                const checked = e.target.checked;
+								                setIsPresentAddressDifferent(checked);
 
-                                    <label>
-                                        <input
-                                            type="checkbox"
-                                            checked={isPresentAddressDifferent}
-                                            onChange={(e) => setIsPresentAddressDifferent(e.target.checked)}
-                                        />
-                                        <span>Present Address Not Same With Permanent Address</span>
-                                    </label>
-
-                                </div>
-
+								                if (!checked) {
+								                    setPresentAddress1(permanentAddress1);
+								                    setPresentAddress2(permanentAddress2);
+								                    setPresentAddress3(permanentAddress3);
+								                    setPresentCity(permanentCity);
+								                    setPresentPoliceStation(permanentPoliceStation);
+								                    setPresentPin(permanentPin);
+								                    setPresentDistrict(permanentDistrict);
+								                }
+								            }}
+								        />
+								        <span>Present Address Not Same With Permanent Address</span>
+								    </label>
+								</div>
                                 {/* Present Address - Conditional Display */}
                                 {isPresentAddressDifferent && (
 
@@ -4579,12 +4612,19 @@ function Application() {
                                                 setDivyang(e.target.value);
                                                 setDivyangError('');
 
-                                                if (e.target.value !== "YES") {
-                                                    setPercentageOfDisability('');
-                                                    setDivyangType('');
-                                                    setPercentageError('');
-                                                    setDivyangTypeError('');
-                                                }
+												if (e.target.value !== "YES") {
+
+												    setPercentageOfDisability('');
+												    setDivyangType('');
+												    setDivyangIdCardNo('');
+												    setDivyangIssuingDistrict('');
+
+												    setPercentageError('');
+												    setDivyangTypeError('');
+												    setDivyangIdCardNoError('');
+												    setDivyangIssuingDistrictError('');
+
+												}
                                             }}
                                         >
                                             <option value="">Select</option>
@@ -4660,6 +4700,54 @@ function Application() {
 
                                                         {divyangTypeError && (
                                                             <small className="reg-error-msg">{divyangTypeError}</small>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Divyang ID Card Number */}
+                                                    <div className="reg-field">
+                                                        <label>
+                                                            Divyang ID Card No. issued by Govt. authority
+                                                            <span className="reg-req">*</span>
+                                                        </label>
+
+                                                        <input
+                                                            type="text"
+                                                            className={`reg-input ${divyangIdCardNoError ? 'reg-input--error' : ''}`}
+                                                            name="divyangIdCardNo"
+                                                            placeholder="Enter Divyang ID Card Number"
+                                                            value={divyangIdCardNo}
+                                                            onChange={(e) => {
+                                                                setDivyangIdCardNo(e.target.value);
+                                                                setDivyangIdCardNoError('');
+                                                            }}
+                                                        />
+
+                                                        {divyangIdCardNoError && (
+                                                            <small className="reg-error-msg">{divyangIdCardNoError}</small>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Divyang ID Card Issuing District */}
+                                                    <div className="reg-field">
+                                                        <label>
+                                                            Divyang ID Card Issuing District
+                                                            <span className="reg-req">*</span>
+                                                        </label>
+
+                                                        <input
+                                                            type="text"
+                                                            className={`reg-input ${divyangIssuingDistrictError ? 'reg-input--error' : ''}`}
+                                                            name="divyangIssuingDistrict"
+                                                            placeholder="Enter Issuing District"
+                                                            value={divyangIssuingDistrict}
+                                                            onChange={(e) => {
+                                                                setDivyangIssuingDistrict(e.target.value);
+                                                                setDivyangIssuingDistrictError('');
+                                                            }}
+                                                        />
+
+                                                        {divyangIssuingDistrictError && (
+                                                            <small className="reg-error-msg">{divyangIssuingDistrictError}</small>
                                                         )}
                                                     </div>
 
