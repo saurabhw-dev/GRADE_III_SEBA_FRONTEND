@@ -106,7 +106,21 @@ function Application() {
         setAlertMessage(message);
         setShowAlert(true);
     };
+	
+	const [isMarried, setIsMarried] = useState("");
+	const [hasChildren, setHasChildren] = useState("");
 
+	const [childrenDetails, setChildrenDetails] = useState([
+	    {
+	        childName: "",
+	        childDob: "",
+	        childGender: ""
+	    }
+	]);
+	
+	const [isMarriedError, setIsMarriedError] = useState("");
+	const [hasChildrenError, setHasChildrenError] = useState("");
+	const [childrenDetailsError, setChildrenDetailsError] = useState([]);
     useEffect(() => {
         if (showAlert) {
             const timer = setTimeout(() => {
@@ -504,7 +518,58 @@ function Application() {
                 setOtherReligionError("Please specify other religion");
                 isValid = false;
             }
+			
+			
+			// Married validation
+			if (!isMarried) {
+			    setIsMarriedError("Please select marital status");
+			    isValid = false;
+			} else {
+			    setIsMarriedError("");
+			}
 
+			// Children validation
+			if (isMarried === "YES") {
+
+			    if (!hasChildren) {
+			        setHasChildrenError("Please select whether you have children");
+			        isValid = false;
+			    } else {
+			        setHasChildrenError("");
+			    }
+
+			    if (hasChildren === "YES") {
+
+			        const errors = childrenDetails.map((child) => ({
+			            childName: !child.childName.trim()
+			                ? "Please enter name of the child"
+			                : "",
+
+			            childDob: !child.childDob
+			                ? "Please select DOB of the child"
+			                : "",
+
+			            childGender: !child.childGender
+			                ? "Please select gender of the child"
+			                : ""
+			        }));
+
+			        setChildrenDetailsError(errors);
+
+			        if (errors.some(error =>
+			            error.childName || error.childDob || error.childGender
+			        )) {
+			            isValid = false;
+			        }
+
+			    } else {
+			        setChildrenDetailsError([]);
+			    }
+
+			} else {
+			    setHasChildrenError("");
+			    setChildrenDetailsError([]);
+			}
 
             if (!employmentExchangeNumber.trim()) {
                 setEmploymentExchangeError('Please enter Employment Exchange Registration Number.');
@@ -684,6 +749,11 @@ function Application() {
                 fatherGuardianName: fatherGuardianName,
                 motherName: motherName,
                 spouseName: spouseName,
+				isMarried: isMarried,
+				hasChildren: isMarried === "YES" ? hasChildren : "",
+				childrenDetails: isMarried === "YES" && hasChildren === "YES"
+				    ? childrenDetails
+				    : [],
                 category: category,
                 caste: category === "OBC/MOBC" ? caste : "",
                 otherCaste: category === "OBC/MOBC" && caste === "OTHERS"
@@ -735,9 +805,22 @@ function Application() {
                 const formData = new FormData();
 
                 // Existing application data
-                Object.keys(applicationData).forEach((key) => {
-                    formData.append(key, applicationData[key] ?? '');
-                });
+				Object.keys(applicationData).forEach((key) => {
+
+				    if (key === "childrenDetails") {
+
+				        formData.append(
+				            key,
+				            JSON.stringify(applicationData[key] ?? [])
+				        );
+
+				    } else {
+
+				        formData.append(key, applicationData[key] ?? '');
+
+				    }
+
+				});
 
                 // PDF file
                 if (martyrFamily === 'YES' && martyrFamilyFile) {
@@ -3521,7 +3604,237 @@ function Application() {
 				    min-width: 0;
 				    width: 50%;
 				}
-		
+
+				/* Main Child Details Section */
+				.children-section {
+				    width: 100%;
+				    border: 1px solid #c9dce8;
+				    border-radius: 5px;
+				    background: #f5faff;
+				    margin-top: 20px;
+				    margin-bottom: 20px;
+				    overflow: hidden;
+				}
+
+				/* Header */
+				.children-header {
+				    background: #e1f1f8;
+				    color: #31566d;
+				    font-size: 13px;
+				    font-weight: 600;
+				    padding: 9px 12px;
+				    border-bottom: 1px solid #c9dce8;
+				}
+
+				/* Body */
+				.children-body {
+				    padding: 15px;
+				}
+
+
+				/* Married field */
+				.reg-field:has(select[name="isMarried"]) {
+				    width: 100%;
+				}
+
+				/* Child Details Main Section */
+				.children-section {
+				    grid-column: 1 / -1 !important;
+				    width: 100% !important;
+				    max-width: 100% !important;
+				    min-width: 0;
+				    box-sizing: border-box;
+				    border: 1px solid #c9dce8;
+				    border-radius: 5px;
+				    background: #f5faff;
+				    margin-top: 15px;
+				    margin-bottom: 20px;
+				    overflow: hidden;
+				}
+
+				/* Header */
+				.children-header {
+				    background: #e1f1f8;
+				    color: #31566d;
+				    font-size: 13px;
+				    font-weight: 600;
+				    padding: 9px 12px;
+				    border-bottom: 1px solid #c9dce8;
+				}
+
+				/* Body */
+				.children-body {
+				    width: 100%;
+				    padding: 15px;
+				    box-sizing: border-box;
+				}
+
+				/* Children YES/NO dropdown */
+				.children-question {
+				    width: 40%;
+				    max-width: 450px;
+				    margin-bottom: 18px;
+				}
+
+				.children-question label {
+				    display: block;
+				    font-size: 13px;
+				    font-weight: 600;
+				    margin-bottom: 7px;
+				}
+
+				.children-question .reg-input {
+				    width: 100%;
+				}
+
+				/* Child list */
+				.children-list {
+				    display: flex;
+				    flex-direction: column;
+				    width: 100%;
+				    gap: 12px;
+				}
+
+				/* Individual child row */
+				.child-card {
+				    width: 100%;
+				    padding: 14px;
+				    box-sizing: border-box;
+				    background: #ffffff;
+				    border: 1px solid #d5e1e9;
+				    border-radius: 5px;
+				}
+
+				/* Three fields in one row */
+				.child-fields {
+				    display: grid;
+				    grid-template-columns: repeat(3, minmax(0, 1fr));
+				    gap: 18px;
+				    width: 100%;
+				}
+
+				.child-fields .reg-field {
+				    width: 100%;
+				    min-width: 0;
+				    margin: 0;
+				}
+
+				.child-fields .reg-field label {
+				    display: block;
+				    margin-bottom: 6px;
+				    font-size: 13px;
+				    font-weight: 500;
+				}
+
+				.child-fields .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+
+				/* Add Child */
+				.children-add-btn {
+				    width: auto;
+				    min-width: 115px;
+				    padding: 9px 16px;
+				    background: #e8f1f7;
+				    color: #31566d;
+				    border: 1px solid #9bb7c9;
+				    border-radius: 4px;
+				    font-size: 13px;
+				    font-weight: 600;
+				    cursor: pointer;
+				}
+
+				.children-add-btn:hover {
+				    background: #d6e9f4;
+				}
+
+				/* Responsive */
+				@media (max-width: 768px) {
+				    .children-section {
+				        grid-column: 1 / -1 !important;
+				    }
+
+				    .children-question {
+				        width: 100%;
+				        max-width: 100%;
+				    }
+
+				    .child-fields {
+				        grid-template-columns: 1fr;
+				        gap: 12px;
+				    }
+				}
+
+				.child-remove-wrapper {
+				    display: flex;
+				    justify-content: flex-end;
+				    margin-top: 10px;
+				}
+
+
+				.child-fields {
+				    display: grid;
+				    grid-template-columns: 2fr 1.5fr 1.5fr auto;
+				    gap: 15px;
+				    width: 100%;
+				    align-items: end;
+				}
+
+				.child-fields .reg-field {
+				    width: 100%;
+				    min-width: 0;
+				    margin: 0;
+				}
+
+				.child-fields .reg-field label,
+				.child-remove-field label {
+				    display: block;
+				    font-size: 13px;
+				    margin-bottom: 6px;
+				}
+
+				.child-fields .reg-input {
+				    width: 100%;
+				    box-sizing: border-box;
+				}
+
+				.child-remove-field {
+				    display: flex;
+				    flex-direction: column;
+				    justify-content: flex-end;
+				    min-width: 75px;
+				}
+
+				.child-remove-btn {
+				    height: 38px;
+				    padding: 0 12px;
+				    background: #fff1f1;
+				    color: #c0392b;
+				    border: 1px solid #e5aaaa;
+				    border-radius: 4px;
+				    font-size: 12px;
+				    font-weight: 600;
+				    cursor: pointer;
+				}
+
+				.child-remove-btn:hover {
+				    background: #fce0e0;
+				}
+
+				@media (max-width: 768px) {
+				    .child-fields {
+				        grid-template-columns: 1fr;
+				    }
+				}
+				.reg-error {
+				    color: red;
+				    font-size: 12px;
+				    display: block;
+				    margin-top: 4px;
+				}
+
+
 
 
 
@@ -3960,6 +4273,201 @@ function Application() {
 
                                         </div>
                                     )}
+									
+									{/* Are you married? */}
+									<div className="reg-field">
+									    <label>
+									        Are you married? <span className="reg-req">*</span>
+									    </label>
+
+									    <select
+									        className="reg-input"
+									        name="isMarried"
+									        value={isMarried}
+									        onChange={(e) => {
+									            setIsMarried(e.target.value);
+
+									            if (e.target.value !== "YES") {
+									                setHasChildren("");
+									                setChildrenDetails([
+									                    {
+									                        childName: "",
+									                        childDob: "",
+									                        childGender: ""
+									                    }
+									                ]);
+									            }
+									        }}
+									    >
+									        <option value="">Select</option>
+									        <option value="YES">YES</option>
+									        <option value="NO">NO</option>
+									    </select>
+										{isMarriedError && (
+										    <span className="reg-error">{isMarriedError}</span>
+										)}
+										
+									</div>
+
+									{/* Child Details - Only if Married YES */}
+									{isMarried === "YES" && (
+									    <div className="children-section">
+
+									        <div className="children-header">
+									            Details of Child / Children
+									        </div>
+
+									        <div className="children-body">
+
+									            {/* Do you have children? */}
+									            <div className="children-question">
+									                <label>
+									                    Do you have a Child/Children?
+									                    <span className="reg-req">*</span>
+									                </label>
+
+									                <select
+									                    className="reg-input"
+									                    value={hasChildren}
+									                    onChange={(e) => {
+									                        setHasChildren(e.target.value);
+
+									                        if (e.target.value !== "YES") {
+									                            setChildrenDetails([
+									                                {
+									                                    childName: "",
+									                                    childDob: "",
+									                                    childGender: ""
+									                                }
+									                            ]);
+									                        }
+									                    }}
+									                >
+									                    <option value="">Select</option>
+									                    <option value="YES">YES</option>
+									                    <option value="NO">NO</option>
+									                </select>
+													{hasChildrenError && (
+													    <span className="reg-error">{hasChildrenError}</span>
+													)}
+									            </div>
+
+									            {hasChildren === "YES" && (
+									                <div className="children-list">
+
+									                    {childrenDetails.map((child, index) => (
+									                        <div className="child-card" key={index}>
+
+
+															<div className="child-fields">
+
+															    <div className="reg-field">
+															        <label>Name of the Child</label>
+															        <input
+															            type="text"
+															            className="reg-input"
+															            placeholder="NAME OF THE CHILD"
+															            value={child.childName}
+															            onChange={(e) => {
+															                const updated = [...childrenDetails];
+															                updated[index].childName = e.target.value;
+															                setChildrenDetails(updated);
+															            }}
+															        />
+																	{childrenDetailsError[index]?.childName && (
+																	    <span className="reg-error">
+																	        {childrenDetailsError[index].childName}
+																	    </span>
+																	)}
+															    </div>
+
+															    <div className="reg-field">
+															        <label>DOB of the Child</label>
+															        <input
+															            type="date"
+															            className="reg-input"
+															            value={child.childDob}
+															            onChange={(e) => {
+															                const updated = [...childrenDetails];
+															                updated[index].childDob = e.target.value;
+															                setChildrenDetails(updated);
+															            }}
+															        />
+																	{childrenDetailsError[index]?.childDob && (
+																	    <span className="reg-error">
+																	        {childrenDetailsError[index].childDob}
+																	    </span>
+																	)}
+															    </div>
+
+															    <div className="reg-field">
+															        <label>Gender of the Child</label>
+															        <select
+															            className="reg-input"
+															            value={child.childGender}
+															            onChange={(e) => {
+															                const updated = [...childrenDetails];
+															                updated[index].childGender = e.target.value;
+															                setChildrenDetails(updated);
+															            }}
+															        >
+															            <option value="">Select</option>
+															            <option value="MALE">Male</option>
+															            <option value="FEMALE">Female</option>
+															            <option value="TRANSGENDER">Transgender</option>
+															        </select>
+																	{childrenDetailsError[index]?.childGender && (
+																	    <span className="reg-error">
+																	        {childrenDetailsError[index].childGender}
+																	    </span>
+																	)}
+															    </div>
+
+															    {index !== 0 && (
+															        <div className="child-remove-field">
+															            <label>&nbsp;</label>
+															            <button
+															                type="button"
+															                className="child-remove-btn"
+															                onClick={() => {
+															                    setChildrenDetails(
+															                        childrenDetails.filter((_, i) => i !== index)
+															                    );
+															                }}
+															            >
+															                Remove
+															            </button>
+															        </div>
+															    )}
+
+															</div>
+
+									                        </div>
+									                    ))}
+
+									                    <button
+									                        type="button"
+									                        className="children-add-btn"
+									                        onClick={() => {
+									                            setChildrenDetails([
+									                                ...childrenDetails,
+									                                {
+									                                    childName: "",
+									                                    childDob: "",
+									                                    childGender: ""
+									                                }
+									                            ]);
+									                        }}
+									                    >
+									                        + Add Child
+									                    </button>
+
+									                </div>
+									            )}
+
+									        </div>
+									    </div>
+									)}
 
 
 
