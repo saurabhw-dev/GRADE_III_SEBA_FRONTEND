@@ -266,7 +266,32 @@ function Application() {
                 setExServiceman(data.exServiceman || '');
                 setExServicemanIdCardNo(data.exServicemanIdCardNo || '');
                 setExServicemanIssuingDistrict(data.exServicemanIssuingDistrict || '');
+				setIsMarried(data.isMarried || '');
+				setHasChildren(data.hasChildren || '');
+				let childData = data.childrenDetails;
 
+				try {
+				    if (typeof childData === "string") {
+				        childData = JSON.parse(childData);
+				    }
+
+				    // Handle double-encoded JSON
+				    if (typeof childData === "string") {
+				        childData = JSON.parse(childData);
+				    }
+
+				    setChildrenDetails(
+				        Array.isArray(childData) && childData.length > 0
+				            ? childData
+				            : [{ childName: "", childDob: "", childGender: "" }]
+				    );
+
+				} catch (error) {
+				    console.log("Children Details Parsing Error:", error);
+				    setChildrenDetails([
+				        { childName: "", childDob: "", childGender: "" }
+				    ]);
+				}
                 console.log("Webmaster information loaded successfully:", data);
 
             } else {
@@ -341,6 +366,9 @@ function Application() {
         { field: "Ex-Serviceman ID Card", message: exServicemanIdCardNoError },
         { field: "Ex-Serviceman Issuing District", message: exServicemanIssuingDistrictError },
         { field: "Mobile Number", message: mobileNumberError },
+		{ field: "Marital Status", message: isMarriedError },
+		{ field: "Do you have Children?", message: hasChildrenError },
+		{ field: "Children Details", message: "Please enter valid child details" },
         { field: "Email ID", message: emailError }
     ].filter(error => error.message);
 
@@ -4363,17 +4391,18 @@ function Application() {
 
 															    <div className="reg-field">
 															        <label>Name of the Child</label>
-															        <input
-															            type="text"
-															            className="reg-input"
-															            placeholder="NAME OF THE CHILD"
-															            value={child.childName}
-															            onChange={(e) => {
-															                const updated = [...childrenDetails];
-															                updated[index].childName = e.target.value;
-															                setChildrenDetails(updated);
-															            }}
-															        />
+																	<input
+																	    type="text"
+																	    className="reg-input"
+																	    placeholder="NAME OF THE CHILD"
+																	    value={child.childName}
+																	    style={{ textTransform: "uppercase" }}
+																	    onChange={(e) => {
+																	        const updated = [...childrenDetails];
+																	        updated[index].childName = e.target.value.toUpperCase();
+																	        setChildrenDetails(updated);
+																	    }}
+																	/>
 																	{childrenDetailsError[index]?.childName && (
 																	    <span className="reg-error">
 																	        {childrenDetailsError[index].childName}
